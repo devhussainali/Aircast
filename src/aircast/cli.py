@@ -119,12 +119,27 @@ def _cmd_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_serve(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    uvicorn.run(
+        "aircast.serving.app:create_app_from_env",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        log_config=None,  # keep our own logging format
+        access_log=False,  # our middleware already logs every request (with request id)
+    )
+    return 0
+
+
 COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
     "ingest": ("Download (or copy), checksum and extract the raw dataset", _cmd_ingest),
     "validate": ("Validate raw data and write a JSON report", _cmd_validate),
     "preprocess": ("Clean raw data into data/interim/clean.parquet", _cmd_preprocess),
     "train": ("Train, log to MLflow, register and (if allowed) promote the best model", _cmd_train),
     "models": ("Registry: list | info | promote | rollback", _cmd_models),
+    "serve": ("Run the prediction API (FastAPI + uvicorn)", _cmd_serve),
 }
 
 
@@ -143,6 +158,9 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--force", action="store_true", help="Re-extract even if present")
         if name == "train":
             p.add_argument("--models", nargs="+", default=None, help="Subset of candidates")
+        if name == "serve":
+            p.add_argument("--host", default="127.0.0.1")
+            p.add_argument("--port", type=int, default=8000)
         if name == "models":
             p.add_argument("action", choices=["list", "info", "promote", "rollback"])
             p.add_argument("--alias", default="champion", help="for `info`")

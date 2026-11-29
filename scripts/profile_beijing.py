@@ -1,4 +1,5 @@
 """Stdlib-only profile of the Beijing Multi-Site Air Quality CSVs (Phase 1 evidence)."""
+
 import csv
 import statistics
 import sys
@@ -45,25 +46,29 @@ for f in files:
                 m = int(row["month"])
                 yr = int(row["year"]) if m >= 3 else int(row["year"]) - 1  # Mar-Feb "data year"
                 yearly_pm[yr].append(pm)
-                season_pm["heating (Nov-Mar)" if m in (11, 12, 1, 2, 3) else "non-heating (Apr-Oct)"].append(pm)
+                season_pm[
+                    "heating (Nov-Mar)" if m in (11, 12, 1, 2, 3) else "non-heating (Apr-Oct)"
+                ].append(pm)
     per_station[f.stem.split("_")[2]] = n
     rows += n
 print("header:", header)
 print(f"rows: {rows}  duplicate timestamps within station: {dup_keys}")
 print("rows per station:", per_station)
 print("\nmissing (count, %):")
-for c in num_cols + ["wd"]:
-    print(f"  {c:6s} {missing[c]:6d}  {100*missing[c]/rows:5.2f}%")
+for c in [*num_cols, "wd"]:
+    print(f"  {c:6s} {missing[c]:6d}  {100 * missing[c] / rows:5.2f}%")
 print("\nnumeric summary (min / median / mean / p99 / max):")
 for c in num_cols:
     v = sorted(vals[c])
     p99 = v[int(0.99 * (len(v) - 1))]
-    print(f"  {c:6s} {v[0]:9.1f} {statistics.median(v):9.1f} {statistics.fmean(v):9.1f} {p99:9.1f} {v[-1]:9.1f}")
+    med, mean = statistics.median(v), statistics.fmean(v)
+    print(f"  {c:6s} {v[0]:9.1f} {med:9.1f} {mean:9.1f} {p99:9.1f} {v[-1]:9.1f}")
 print("\nwind direction categories:", len(wd), dict(wd.most_common()))
 print("\nPM2.5 by data-year (Mar-Feb): mean / median / share > 75 ug/m3")
 for y in sorted(yearly_pm):
     v = yearly_pm[y]
-    print(f"  {y}-{y+1}: {statistics.fmean(v):6.1f} {statistics.median(v):6.1f} {100*sum(x > 75 for x in v)/len(v):5.1f}%")
+    share = 100 * sum(x > 75 for x in v) / len(v)
+    print(f"  {y}-{y + 1}: {statistics.fmean(v):6.1f} {statistics.median(v):6.1f} {share:5.1f}%")
 print("\nPM2.5 by season: mean / share > 75")
 for s, v in season_pm.items():
-    print(f"  {s}: {statistics.fmean(v):6.1f} {100*sum(x > 75 for x in v)/len(v):5.1f}%")
+    print(f"  {s}: {statistics.fmean(v):6.1f} {100 * sum(x > 75 for x in v) / len(v):5.1f}%")

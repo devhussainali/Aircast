@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Columns as they appear in the raw UCI CSV files.
@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     # MLflow tracking server / backend store. Default: a local SQLite file in the project.
     # In Docker this points at the MLflow service, e.g. http://mlflow:5000
     mlflow_tracking_uri: str | None = None
+    # Operational database (prediction log, ground truth, monitoring). Default: local SQLite.
+    database_url: str | None = None
+    # Protects POST /admin/reload. Unset = the endpoint is disabled. Never commit a real value.
+    admin_token: SecretStr | None = None
+    # How often (seconds) the API re-checks which version holds the champion alias. 0 = never.
+    model_refresh_seconds: int = 60
     log_level: str = "INFO"
     log_format: str = "text"  # "text" for humans, "json" for containers/log shippers
 
@@ -47,6 +53,10 @@ class Settings(BaseSettings):
     @property
     def tracking_uri(self) -> str:
         return self.mlflow_tracking_uri or f"sqlite:///{self.home.resolve() / 'mlflow.db'}"
+
+    @property
+    def db_url(self) -> str:
+        return self.database_url or f"sqlite:///{self.home.resolve() / 'aircast.db'}"
 
     @property
     def artifact_root(self) -> Path:

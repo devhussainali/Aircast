@@ -1,0 +1,23 @@
+{"ts": "2026-11-29T11:11:06.427876+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Started server process [25801]", "color_message": "Started server process [\u001b[36m%d\u001b[0m]"}
+{"ts": "2026-11-29T11:11:06.428105+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Waiting for application startup."}
+{"ts": "2026-11-29T11:11:07.225390+00:00", "level": "INFO", "logger": "aircast.serving.service", "msg": "serving aircast-pm25 version 2"}
+{"ts": "2026-11-29T11:11:07.225552+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Application startup complete."}
+{"ts": "2026-11-29T11:11:07.227540+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Uvicorn running on http://127.0.0.1:8077 (Press CTRL+C to quit)", "color_message": "Uvicorn running on \u001b[1m%s://%s:%d\u001b[0m (Press CTRL+C to quit)"}
+{"ts": "2026-11-29T11:11:07.663502+00:00", "level": "INFO", "logger": "aircast.api", "msg": "GET /health -> 200 (13.3 ms)", "request_id": "cc364daf-751a-40fc-ac07-11a5814feee7", "status": 200, "latency_ms": 13.3}
+{"ts": "2026-11-29T11:11:07.663591+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60241 - \"GET /health HTTP/1.1\" 200"}
+{"ts": "2026-11-29T11:11:07.683997+00:00", "level": "INFO", "logger": "aircast.api", "msg": "GET /health -> 200 (8.8 ms)", "request_id": "df5dbb0f-c241-4e20-bd04-ccc62db6a952", "status": 200, "latency_ms": 8.8}
+{"ts": "2026-11-29T11:11:07.684079+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60242 - \"GET /health HTTP/1.1\" 200"}
+{"ts": "2026-11-29T11:11:07.694526+00:00", "level": "INFO", "logger": "aircast.api", "msg": "GET /model-info -> 200 (0.7 ms)", "request_id": "93e4d171-4e1b-4eb2-b72a-bf51c702c299", "status": 200, "latency_ms": 0.7}
+{"ts": "2026-11-29T11:11:07.694606+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60243 - \"GET /model-info HTTP/1.1\" 200"}
+{"ts": "2026-11-29T11:11:07.781253+00:00", "level": "INFO", "logger": "aircast.api", "msg": "POST /predict -> 200 (60.7 ms)", "request_id": "smoke-1", "status": 200, "latency_ms": 60.7}
+{"ts": "2026-11-29T11:11:07.781404+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60244 - \"POST /predict HTTP/1.1\" 200"}
+{"ts": "2026-11-29T11:11:07.820737+00:00", "level": "INFO", "logger": "aircast.api", "msg": "POST /predict -> 422 (1.2 ms)", "request_id": "b04cb6f6-1f3f-445b-8d47-41812e9e694b", "status": 422, "latency_ms": 1.2}
+{"ts": "2026-11-29T11:11:07.820836+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60245 - \"POST /predict HTTP/1.1\" 422"}
+{"ts": "2026-11-29T11:11:07.834426+00:00", "level": "INFO", "logger": "aircast.api", "msg": "POST /admin/reload -> 401 (1.0 ms)", "request_id": "fe2a944e-963c-4512-b146-42258fc1a548", "status": 401, "latency_ms": 1.0}
+{"ts": "2026-11-29T11:11:07.834525+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60246 - \"POST /admin/reload HTTP/1.1\" 401"}
+{"ts": "2026-11-29T11:11:07.846501+00:00", "level": "INFO", "logger": "aircast.api", "msg": "GET /docs -> 200 (0.3 ms)", "request_id": "27ee495d-35b5-4b1c-ac96-3aac0bb77597", "status": 200, "latency_ms": 0.3}
+{"ts": "2026-11-29T11:11:07.846585+00:00", "level": "INFO", "logger": "uvicorn.access", "msg": "127.0.0.1:60247 - \"GET /docs HTTP/1.1\" 200"}
+{"ts": "2026-11-29T11:11:20.370613+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Shutting down"}
+{"ts": "2026-11-29T11:11:20.471961+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Waiting for application shutdown."}
+{"ts": "2026-11-29T11:11:20.472370+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Application shutdown complete."}
+{"ts": "2026-11-29T11:11:20.472442+00:00", "level": "INFO", "logger": "uvicorn.error", "msg": "Finished server process [25801]", "color_message": "Finished server process [\u001b[36m%d\u001b[0m]"}

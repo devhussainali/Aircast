@@ -57,6 +57,8 @@ ignore = ["PLR0913", "PLR2004", "N803", "N806"]  # N80x: X is the sklearn conven
 [tool.ruff.lint.per-file-ignores]
 # CLI imports each stage lazily so `aircast --help` stays fast.
 "src/aircast/cli.py" = ["PLC0415"]
+# FastAPI app factory: route functions are defined inside create_app (closure over deps).
+"src/aircast/serving/app.py" = ["PLR0915"]
 "tests/**" = ["PLR2004", "S101"]
 
 [tool.mypy]

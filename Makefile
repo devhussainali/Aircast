@@ -6,7 +6,7 @@ RUN := $(UV) run
 # editable install. Putting src/ on PYTHONPATH makes `import aircast` work regardless.
 export PYTHONPATH := src
 
-.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics
+.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -16,8 +16,8 @@ setup: ## Create the virtualenv (Python 3.12) and install all dependencies
 	$(RUN) pre-commit install
 
 lint: ## Lint and check formatting (no changes)
-	$(RUN) ruff check src tests
-	$(RUN) ruff format --check src tests
+	$(RUN) ruff check src tests scripts
+	$(RUN) ruff format --check src tests scripts
 
 format: ## Auto-fix lint issues and format code
 	$(RUN) ruff check --fix src tests
@@ -68,3 +68,6 @@ dag: ## Show the DVC pipeline graph
 metrics: ## Show current DVC-tracked metrics (and diff vs. last commit)
 	$(RUN) dvc metrics show
 	$(RUN) dvc metrics diff
+
+serve: ## Run the prediction API at http://127.0.0.1:8000 (docs at /docs)
+	$(RUN) aircast serve

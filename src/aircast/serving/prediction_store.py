@@ -1,0 +1,128 @@
+"""Operational database: every prediction the API makes, and the measured truth later.
+
+Why log predictions? Monitoring needs them. Drift detection compares the *features* the model
+received in production with the training data, and performance monitoring joins each forecast
+with the PM2.5 actually measured at ``target_time`` once that measurement exists, 24 hours
+later. SQLAlchemy keeps this database-agnostic: SQLite locally, Postgres by changing one URL.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from typing import Any
+
+import pandas as pd
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    Float,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    insert,
+    select,
+    text,
+)
+from sqlalchemy.engine import Engine
+
+metadata = MetaData()
+
+predictions = Table(
+    "predictions",
+    metadata,
+    Column("prediction_id", String(36), primary_key=True),
+    Column("created_at", DateTime, nullable=False),  # wall-clock time of the request (UTC)
+    Column("station", String(32), nullable=False, index=True),
+    Column("issued_at", DateTime, nullable=False),  # last observation used (Beijing time)
+    Column("target_time", DateTime, nullable=False, index=True),
+    Column("pm25_forecast", Float, nullable=False),
+    Column("aqi_category", String(32), nullable=False),
+    Column("high_pollution_alert", Boolean, nullable=False),
+    Column("model_name", String(64), nullable=False),
+    Column("model_version", String(16), nullable=False, index=True),
+    Column("features_json", Text, nullable=False),  # the exact feature row the model saw
+    Column("request_id", String(36)),
+    Column("latency_ms", Float),
+    Column("source", String(32), default="api"),  # "api" or "replay" (simulation)
+)
+
+ground_truth = Table(
+    "ground_truth",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("station", String(32), nullable=False),
+    Column("timestamp", DateTime, nullable=False),
+    Column("pm25", Float, nullable=True),  # NULL = sensor outage (measured value missing)
+    Column("received_at", DateTime, nullable=False),
+    UniqueConstraint("station", "timestamp", name="uq_truth_station_time"),
+)
+
+
+class PredictionStore:
+    def __init__(self, url: str) -> None:
+        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+        self.engine: Engine = create_engine(url, connect_args=connect_args, future=True)
+        metadata.create_all(self.engine)
+
+    def ping(self) -> bool:
+        try:
+            with self.engine.connect() as conn:
+                conn.execute(text("SELECT 1"))
+            return True
+        except Exception:
+            return False
+
+    def log_prediction(self, row: dict[str, Any], features: dict[str, Any]) -> None:
+        record = {
+            **row,
+            "created_at": datetime.now(UTC).replace(tzinfo=None),
+            "features_json": json.dumps(features, default=str),
+        }
+        with self.engine.begin() as conn:
+            conn.execute(insert(predictions), [record])
+
+    def add_ground_truth(self, rows: pd.DataFrame) -> int:
+        """Insert measured PM2.5 (columns: station, timestamp, pm25). Existing keys are kept."""
+        if rows.empty:
+            return 0
+        now = datetime.now(UTC).replace(tzinfo=None)
+        records = [
+            {
+                "station": str(r["station"]),
+                "timestamp": pd.Timestamp(r["timestamp"]).to_pydatetime(),
+                "pm25": None if pd.isna(r["pm25"]) else float(r["pm25"]),
+                "received_at": now,
+            }
+            for r in rows[["station", "timestamp", "pm25"]].to_dict(orient="records")
+        ]
+        stmt = (
+            insert(ground_truth).prefix_with("OR IGNORE") if self._sqlite else insert(ground_truth)
+        )
+        with self.engine.begin() as conn:
+            result = conn.execute(stmt, records)
+        return int(result.rowcount or 0)
+
+    @property
+    def _sqlite(self) -> bool:
+        return self.engine.dialect.name == "sqlite"
+
+    def read_predictions(self, since: datetime | None = None) -> pd.DataFrame:
+        q = select(predictions)
+        if since is not None:
+            q = q.where(predictions.c.target_time >= since)
+        with self.engine.connect() as conn:
+            return pd.read_sql(q, conn)
+
+    def read_ground_truth(self) -> pd.DataFrame:
+        with self.engine.connect() as conn:
+            return pd.read_sql(select(ground_truth), conn)
+
+    def count_predictions(self) -> int:
+        with self.engine.connect() as conn:
+            return int(conn.execute(text("SELECT COUNT(*) FROM predictions")).scalar_one())

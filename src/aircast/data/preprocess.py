@@ -50,10 +50,19 @@ def impute_causal(
 
 
 def preprocess(raw: pd.DataFrame, cfg: DataConfig) -> pd.DataFrame:
+    """Clean the raw UCI table (calendar columns -> timestamp, then :func:`clean_frame`)."""
     df = raw.copy()
     df["timestamp"] = build_timestamp(df)
     df = df.drop(columns=[c for c in ("No", "year", "month", "day", "hour") if c in df.columns])
+    return clean_frame(df, cfg)
 
+
+def clean_frame(df: pd.DataFrame, cfg: DataConfig, verbose: bool = True) -> pd.DataFrame:
+    """Cleaning shared by training (whole dataset) and the API (one request's window).
+
+    Input: rows with ``station``, ``timestamp`` and the raw measurement columns.
+    """
+    df = df.copy()
     # Physically impossible values should not exist (validation blocks them), but be defensive.
     for col, (lo, hi) in cfg.validation.physical_ranges.items():
         df.loc[(df[col] < lo) | (df[col] > hi), col] = float("nan")
@@ -61,7 +70,9 @@ def preprocess(raw: pd.DataFrame, cfg: DataConfig) -> pd.DataFrame:
     masks = suspicious_mask(df, cfg)
     for col, m in masks.items():
         df.loc[m, col] = float("nan")
-    log.info("suspicious values set to missing: %s", {c: int(m.sum()) for c, m in masks.items()})
+    if verbose:
+        counts = {c: int(m.sum()) for c, m in masks.items()}
+        log.info("suspicious values set to missing: %s", counts)
 
     df = df.sort_values(["station", "timestamp"], kind="stable").reset_index(drop=True)
     df[OBSERVED_TARGET] = df[TARGET_SOURCE]
