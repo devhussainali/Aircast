@@ -1,0 +1,397 @@
+docker compose build
+ Image aircast:local Building 
+ Image aircast:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.17kB done
+#1 DONE 0.0s
+
+#2 [api internal] load build definition from Dockerfile
+#2 transferring dockerfile: 2.90kB done
+#2 DONE 0.0s
+
+#3 [mlflow] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 ...
+
+#4 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [mlflow] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 DONE 3.2s
+
+#5 [mlflow] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#5 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e 0.0s done
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 0B / 11.24MB 0.2s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 1.05MB / 11.24MB 1.1s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 2.10MB / 11.24MB 1.8s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 3.15MB / 11.24MB 2.6s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 4.19MB / 11.24MB 3.5s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 5.24MB / 11.24MB 4.8s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 6.29MB / 11.24MB 5.6s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 7.34MB / 11.24MB 6.5s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 8.39MB / 11.24MB 7.4s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 9.44MB / 11.24MB 8.3s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 10.49MB / 11.24MB 9.5s
+#5 sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 11.24MB / 11.24MB 9.9s done
+#5 extracting sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 0.1s done
+#5 extracting sha256:6e230fe0035dc5b9d8d5e65513d1f11ae3b25d14362031fb540a4c23bf862933 0.1s done
+#5 DONE 10.1s
+
+#6 [mlflow internal] load build definition from Dockerfile
+#6 transferring dockerfile: 2.90kB done
+#6 DONE 0.0s
+
+#7 [api internal] load build definition from Dockerfile
+#7 transferring dockerfile: 2.90kB done
+#7 DONE 0.0s
+
+#8 [mlflow internal] load metadata for docker.io/library/python:3.12-slim
+#8 ...
+
+#9 [auth] library/python:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [mlflow internal] load metadata for ghcr.io/astral-sh/uv:0.13.10
+#10 ...
+
+#8 [mlflow internal] load metadata for docker.io/library/python:3.12-slim
+#8 DONE 2.5s
+
+#10 [mlflow internal] load metadata for ghcr.io/astral-sh/uv:0.13.10
+#10 DONE 3.1s
+
+#11 [api internal] load .dockerignore
+#11 transferring context: 305B done
+#11 DONE 0.0s
+
+#12 [mlflow internal] load .dockerignore
+#12 transferring context: 305B done
+#12 DONE 0.0s
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#13 ...
+
+#14 [api internal] load build context
+#14 transferring context: 507.10kB 0.0s done
+#14 DONE 0.0s
+
+#15 [mlflow internal] load build context
+#15 transferring context: 507.10kB 0.0s done
+#15 DONE 0.0s
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 sha256:226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13 0B / 248B 0.2s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 0B / 12.06MB 0.2s
+#13 sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 0B / 1.27MB 0.2s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 0B / 30.20MB 0.2s
+#13 sha256:226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13 248B / 248B 0.3s done
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 1.05MB / 12.06MB 1.7s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 2.10MB / 12.06MB 2.9s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 3.15MB / 12.06MB 4.4s
+#13 sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 1.05MB / 1.27MB 5.1s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 0B / 30.20MB 5.3s
+#13 sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 1.27MB / 1.27MB 5.6s done
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 4.19MB / 12.06MB 5.9s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 5.24MB / 12.06MB 7.4s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 2.10MB / 30.20MB 9.0s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 6.29MB / 12.06MB 9.2s
+#13 ...
+
+#16 [api uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 resolve ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f done
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 0B / 18.60MB 10.1s
+#16 sha256:38e729637db61d9d6ef07263a45a09f636d9cad4c1a83481dfa92f4f6e18af9c 96B / 96B 0.9s done
+#16 ...
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 7.34MB / 12.06MB 11.4s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 4.19MB / 30.20MB 12.9s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 8.39MB / 12.06MB 13.4s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 9.44MB / 12.06MB 15.3s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 6.29MB / 30.20MB 16.2s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 10.49MB / 12.06MB 17.0s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 11.53MB / 12.06MB 18.8s
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 12.06MB / 12.06MB 19.5s done
+#13 sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 12.06MB / 12.06MB 19.5s done
+#13 ...
+
+#16 [api uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 1.05MB / 18.60MB 20.3s
+#16 ...
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 8.39MB / 30.20MB 20.6s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 10.49MB / 30.20MB 22.5s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 12.58MB / 30.20MB 24.6s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 14.68MB / 30.20MB 26.6s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 16.78MB / 30.20MB 28.7s
+#13 ...
+
+#16 [api uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 2.10MB / 18.60MB 30.5s
+#16 ...
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 18.87MB / 30.20MB 30.5s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 20.97MB / 30.20MB 32.6s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 23.07MB / 30.20MB 34.8s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 25.17MB / 30.20MB 36.5s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 27.26MB / 30.20MB 38.4s
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 29.36MB / 30.20MB 40.1s
+#13 ...
+
+#16 [api uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 3.15MB / 18.60MB 40.7s
+#16 ...
+
+#13 [api runtime 1/6] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 30.20MB / 30.20MB 40.8s done
+#13 extracting sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6
+#13 extracting sha256:48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6 0.5s done
+#13 extracting sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 0.1s done
+#13 extracting sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106
+#13 extracting sha256:b37b16754da2430b6225ca41d206fdf4b06d72f378fa321a86dc20ee5823f6d8 0.1s done
+#13 extracting sha256:cb82b968e30a0eaf3f0c3a4e1a996dacd981119f68d33d1febff34c1122fb106 0.2s done
+#13 extracting sha256:226fb6b313b12ce882faf519cb42d6e89f8063b552103e61753eb9573b63fd13 done
+#13 DONE 41.7s
+
+#17 [api runtime 2/6] RUN groupadd --system --gid 10001 aircast  && useradd --system --uid 10001 --gid aircast --home-dir /app --shell /usr/sbin/nologin aircast
+#17 0.095 useradd warning: aircast's uid 10001 is greater than SYS_UID_MAX 999
+#17 DONE 0.4s
+
+#18 [api runtime 3/6] WORKDIR /app
+#18 DONE 0.0s
+
+#16 [api uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 4.19MB / 18.60MB 42.8s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 5.24MB / 18.60MB 44.0s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 6.29MB / 18.60MB 44.9s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 7.34MB / 18.60MB 46.4s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 8.39MB / 18.60MB 47.7s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 9.44MB / 18.60MB 48.6s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 10.49MB / 18.60MB 49.2s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 11.53MB / 18.60MB 50.0s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 12.58MB / 18.60MB 50.7s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 13.63MB / 18.60MB 51.8s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 14.68MB / 18.60MB 52.8s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 15.73MB / 18.60MB 53.7s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 16.78MB / 18.60MB 54.3s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 17.83MB / 18.60MB 55.2s
+#16 sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 18.60MB / 18.60MB 56.1s done
+#16 extracting sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4
+#16 extracting sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 0.2s done
+#16 extracting sha256:65439ef4a5045b393d266b95e7d5c5388128a8455aeeb48fd359869638f641d4 0.2s done
+#16 extracting sha256:38e729637db61d9d6ef07263a45a09f636d9cad4c1a83481dfa92f4f6e18af9c done
+#16 DONE 56.4s
+
+#19 [mlflow builder 2/7] COPY --from=uv /uv /bin/uv
+#19 DONE 0.1s
+
+#20 [mlflow builder 3/7] WORKDIR /app
+#20 DONE 0.0s
+
+#21 [mlflow builder 4/7] COPY pyproject.toml uv.lock README.md ./
+#21 DONE 0.0s
+
+#22 [api builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --no-install-project
+#22 0.223 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+#22 0.223 Creating virtual environment at: .venv
+#22 0.229 Resolved 218 packages in 1ms
+#22 0.998 Downloading mlflow-tracing (2.0MiB)
+#22 1.003 Downloading fonttools (6.5MiB)
+#22 1.004 Downloading scikit-learn (8.5MiB)
+#22 1.006 Downloading pyarrow (49.4MiB)
+#22 1.007 Downloading databricks-sdk (1.3MiB)
+#22 1.009 Downloading mlflow-skinny (4.2MiB)
+#22 1.013 Downloading scipy (32.4MiB)
+#22 1.016 Downloading cryptography (4.5MiB)
+#22 1.020 Downloading mlflow (12.0MiB)
+#22 1.022 Downloading uvloop (4.2MiB)
+#22 1.023 Downloading pydantic-core (2.0MiB)
+#22 1.024 Downloading sqlalchemy (4.5MiB)
+#22 1.025 Downloading kiwisolver (1.2MiB)
+#22 1.026 Downloading aiohttp (1.8MiB)
+#22 1.026 Downloading numpy (14.6MiB)
+#22 1.028 Downloading pillow (6.2MiB)
+#22 1.030 Downloading matplotlib (10.2MiB)
+#22 1.032 Downloading pandas (11.0MiB)
+#22 40.94  Downloaded kiwisolver
+#22 42.80  Downloaded databricks-sdk
+#22 52.05  Downloaded aiohttp
+#22 52.90  Downloaded mlflow-tracing
+#22 54.36  Downloaded pydantic-core
+#22 84.29  Downloaded uvloop
+#22 85.14  Downloaded mlflow-skinny
+#22 87.37  Downloaded sqlalchemy
+#22 89.14  Downloaded cryptography
+#22 101.9  Downloaded pillow
+#22 103.4  Downloaded fonttools
+#22 119.7  Downloaded scikit-learn
+#22 138.5  Downloaded matplotlib
+#22 142.9  Downloaded pandas
+#22 149.4  Downloaded mlflow
+#22 160.9  Downloaded numpy
+#22 198.6  Downloaded scipy
+#22 216.1  Downloaded pyarrow
+#22 216.1 Prepared 100 packages in 3m 35s
+#22 216.7 Installed 100 packages in 555ms
+#22 220.7 Bytecode compiled 8899 files in 4.02s
+#22 220.7  + aiohappyeyeballs==2.7.1
+#22 220.7  + aiohttp==3.14.5
+#22 220.7  + aiosignal==1.4.0
+#22 220.7  + alembic==1.20.1
+#22 220.7  + annotated-doc==0.0.7
+#22 220.7  + annotated-types==0.8.0
+#22 220.7  + anyio==4.16.0
+#22 220.7  + attrs==26.1.0
+#22 220.7  + blinker==1.9.0
+#22 220.7  + cachetools==7.3.4
+#22 220.7  + certifi==2026.11.20
+#22 220.7  + cffi==2.1.1
+#22 220.7  + charset-normalizer==3.5.3
+#22 220.7  + click==8.5.1
+#22 220.7  + cloudpickle==3.1.3
+#22 220.7  + contourpy==1.4.0
+#22 220.7  + cryptography==50.0.2
+#22 220.7  + cycler==0.12.1
+#22 220.7  + databricks-sdk==0.171.0
+#22 220.7  + docker==7.2.0
+#22 220.7  + fastapi==0.165.0
+#22 220.7  + flask==3.1.3
+#22 220.7  + flask-cors==6.0.5
+#22 220.7  + fonttools==4.69.1
+#22 220.7  + frozenlist==1.8.0
+#22 220.7  + gitdb==4.0.12
+#22 220.7  + gitpython==3.2.1
+#22 220.7  + google-auth==2.63.1
+#22 220.7  + graphene==3.4.3
+#22 220.7  + graphql-core==3.2.14
+#22 220.7  + graphql-relay==3.2.0
+#22 220.7  + gunicorn==26.2.0
+#22 220.7  + h11==0.16.0
+#22 220.7  + httpcore==1.0.9
+#22 220.7  + httptools==0.9.0
+#22 220.7  + httpx==0.29.0
+#22 220.7  + huey==3.5.4
+#22 220.7  + idna==3.20
+#22 220.7  + importlib-metadata==10.2.0
+#22 220.7  + itsdangerous==2.2.0
+#22 220.7  + jinja2==3.1.6
+#22 220.7  + joblib==1.6.0
+#22 220.7  + kiwisolver==1.5.1
+#22 220.7  + lazy-importer==0.1.0
+#22 220.7  + mako==1.4.3
+#22 220.7  + markupsafe==3.0.4
+#22 220.7  + matplotlib==3.11.2
+#22 220.7  + mlflow==3.18.0
+#22 220.7  + mlflow-skinny==3.18.0
+#22 220.7  + mlflow-tracing==3.18.0
+#22 220.7  + multidict==7.2.1
+#22 220.7  + mypy-extensions==1.2.0
+#22 220.7  + narwhals==2.29.0
+#22 220.7  + numpy==2.5.5
+#22 220.7  + opentelemetry-api==1.45.2
+#22 220.7  + opentelemetry-proto==1.45.2
+#22 220.7  + opentelemetry-sdk==1.45.2
+#22 220.7  + opentelemetry-semantic-conventions==0.66b2
+#22 220.7  + packaging==26.4
+#22 220.7  + pandas==3.1.1
+#22 220.7  + pandera==0.36.0
+#22 220.7  + pillow==13.0.0
+#22 220.7  + prettytable==3.19.0
+#22 220.7  + propcache==0.5.4
+#22 220.7  + protobuf==7.36.2
+#22 220.7  + pyarrow==26.0.1
+#22 220.7  + pyasn1==0.6.5
+#22 220.7  + pyasn1-modules==0.4.2
+#22 220.7  + pycparser==3.12
+#22 220.7  + pydantic==2.14.4
+#22 220.7  + pydantic-core==2.50.5
+#22 220.7  + pydantic-settings==2.16.3
+#22 220.7  + pyparsing==3.3.3
+#22 220.7  + python-dateutil==2.9.0.post0
+#22 220.7  + python-dotenv==1.2.4
+#22 220.7  + python-multipart==0.0.34
+#22 220.7  + pyyaml==6.0.4
+#22 220.7  + requests==2.34.2
+#22 220.7  + scikit-learn==1.9.1
+#22 220.7  + scipy==1.18.1
+#22 220.7  + six==1.17.0
+#22 220.7  + skops==0.16.0
+#22 220.7  + smmap==5.0.3
+#22 220.7  + sqlalchemy==2.1.9
+#22 220.7  + sqlparse==0.6.1
+#22 220.7  + starlette==1.10.0
+#22 220.7  + threadpoolctl==3.8.0
+#22 220.7  + typeguard==4.6.1
+#22 220.7  + typing-extensions==4.16.0
+#22 220.7  + typing-inspect==0.9.0
+#22 220.7  + typing-inspection==0.4.5
+#22 220.7  + urllib3==2.8.0
+#22 220.7  + uvicorn==0.55.0
+#22 220.7  + uvloop==0.23.0
+#22 220.7  + watchfiles==1.3.0
+#22 220.7  + wcwidth==0.9.5
+#22 220.7  + websockets==17.4
+#22 220.7  + werkzeug==3.1.9
+#22 220.7  + yarl==1.25.1
+#22 220.7  + zipp==4.1.2
+#22 DONE 221.2s
+
+#23 [mlflow builder 6/7] COPY src ./src
+#23 DONE 0.1s
+
+#24 [api builder 7/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --no-editable
+#24 0.184 Resolved 218 packages in 1ms
+#24 0.188    Building aircast @ file:///app
+#24 2.848       Built aircast @ file:///app
+#24 2.853 Prepared 1 package in 2.66s
+#24 2.856 Installed 1 package in 3ms
+#24 2.985 Bytecode compiled 8922 files in 128ms
+#24 2.985  + aircast==0.1.0 (from file:///app)
+#24 DONE 3.0s
+
+#25 [mlflow runtime 4/6] COPY --from=builder --chown=aircast:aircast /app/.venv /app/.venv
+#25 DONE 2.3s
+
+#26 [api runtime 5/6] COPY --chown=aircast:aircast configs ./configs
+#26 DONE 0.1s
+
+#27 [api runtime 6/6] RUN mkdir -p /app/state /app/data/raw /app/data/interim /app/reports /mlflow/artifacts  && chown -R aircast:aircast /app/state /app/data /app/reports /mlflow
+#27 DONE 0.1s
+
+#28 [mlflow] exporting to image
+#28 exporting layers
+#28 ...
+
+#29 [api] exporting to image
+#29 ...
+
+#28 [mlflow] exporting to image
+#28 exporting layers 17.1s done
+#28 exporting manifest sha256:8f1221427d74810239a62ce600d6a10bba65aa4ad6a31385928267e8f87fb8ba done
+#28 exporting config sha256:53a8fc305470da47e1a540e8ac7fec5326199883b48bbd6ae539f1eb21fecbc4 done
+#28 exporting attestation manifest sha256:64fda51b348a18a223c2ed6e5459567ae8550a08436c9e4f851caa0310f5904b 0.0s done
+#28 exporting manifest list sha256:acb2dc88869f8674f40c02cac59d44fa2091497d0f598a33b0c0cf855b1c9fca done
+#28 naming to docker.io/library/aircast:local done
+#28 unpacking to docker.io/library/aircast:local
+#28 unpacking to docker.io/library/aircast:local 6.3s done
+#28 DONE 23.5s
+
+#29 [api] exporting to image
+#29 exporting layers 17.1s done
+#29 exporting manifest sha256:772e4459912901c21af7db0af9182f199360a8d91269c57e6f22fb9c921f9cba done
+#29 exporting config sha256:c5032701d26ffa77c5497bcca745267e06271c47638fce44bf017db292703959 done
+#29 exporting attestation manifest sha256:93d309dbe1203645eb050aa61b12d1abd8adaa10a5cf93d740a230f20d41bb26 done
+#29 exporting manifest list sha256:c35ecb4b64768e3fb24a6d81cd4935e99deb21bee41e80852bc47702063b1098 done
+#29 naming to docker.io/library/aircast:local done
+#29 unpacking to docker.io/library/aircast:local 6.3s done
+#29 DONE 23.5s
+
+#30 [api] resolving provenance for metadata file
+#30 DONE 0.1s
+
+#31 [mlflow] resolving provenance for metadata file
+#31 DONE 0.1s
+ Image aircast:local Built 
+ Image aircast:local Built 

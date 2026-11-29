@@ -1,0 +1,91 @@
+# AirCast local deployment.
+#
+#   make docker-up        # build image, start mlflow + api
+#   make docker-train     # one-off: train inside Docker, register + promote in Docker MLflow
+#   make docker-down      # stop (volumes, i.e. models and logs, are kept)
+#
+# Ports are bound to 127.0.0.1 only: nothing is exposed to your network.
+# Secrets (AIRCAST_ADMIN_TOKEN) come from an optional, git-ignored .env file.
+
+name: aircast
+
+x-aircast-image: &aircast-image
+  image: aircast:${AIRCAST_IMAGE_TAG:-local}
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    args:
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      GIT_DIRTY: ${GIT_DIRTY:-unknown}
+
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 30s
+
+services:
+  mlflow:
+    <<: *aircast-image
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --workers=2
+      - --backend-store-uri=sqlite:////mlflow/mlflow.db
+      - --artifacts-destination=/mlflow/artifacts
+      - --serve-artifacts
+      # MLflow 3 rejects unknown Host headers (DNS-rebinding protection). Allow the
+      # compose service name (used by api/trainer) and localhost (used by your browser).
+      - --allowed-hosts=mlflow,mlflow:5000,localhost,localhost:5000,127.0.0.1,127.0.0.1:5000
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - mlflow-data:/mlflow
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+    restart: unless-stopped
+
+  api:
+    <<: *aircast-image
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIRCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
+      AIRCAST_DATABASE_URL: sqlite:////app/state/aircast.db
+      AIRCAST_MODEL_REFRESH_SECONDS: ${AIRCAST_MODEL_REFRESH_SECONDS:-30}
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - api-state:/app/state
+    restart: unless-stopped
+    # healthcheck: defined in the Dockerfile (GET /health must return 200)
+
+  trainer:
+    <<: *aircast-image
+    profiles: ["train"]   # only runs when asked: `docker compose run --rm trainer`
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    environment:
+      AIRCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
+    command: ["sh", "-c", "aircast ingest && aircast validate && aircast preprocess && aircast train"]
+    volumes:
+      - trainer-data:/app/data
+      - trainer-reports:/app/reports
+      # The DVC-versioned source zip, read-only. Ingestion still verifies its SHA-256.
+      - ./data/raw/beijing_multi_site_air_quality.zip:/app/data/raw/beijing_multi_site_air_quality.zip:ro
+    healthcheck:
+      disable: true
+
+volumes:
+  mlflow-data:
+  api-state:
+  trainer-data:
+  trainer-reports:

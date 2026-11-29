@@ -1,0 +1,22 @@
+# Keep the build context small and free of local state and secrets.
+.git
+.venv
+.env
+*.db
+*.db-journal
+mlruns/
+mlartifacts/
+data/
+reports/
+tests/
+docs/
+examples/
+scripts/
+.dvc/cache
+.pytest_cache
+.mypy_cache
+.ruff_cache
+**/__pycache__
+.coverage
+htmlcov/
+.DS_Store

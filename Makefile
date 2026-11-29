@@ -6,7 +6,8 @@ RUN := $(UV) run
 # editable install. Putting src/ on PYTHONPATH makes `import aircast` work regardless.
 export PYTHONPATH := src
 
-.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve
+.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve \
+	docker-build docker-up docker-train docker-ps docker-logs docker-down
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -71,3 +72,27 @@ metrics: ## Show current DVC-tracked metrics (and diff vs. last commit)
 
 serve: ## Run the prediction API at http://127.0.0.1:8000 (docs at /docs)
 	$(RUN) aircast serve
+
+# ---------------------------------------------------------------- Docker
+# Record the git commit (and whether code/config had uncommitted changes) inside the image.
+GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
+GIT_DIRTY := $(shell git status --porcelain --untracked-files=no -- src configs pyproject.toml uv.lock 2>/dev/null | grep -q . && echo true || echo false)
+export GIT_COMMIT GIT_DIRTY
+
+docker-build: ## Build the aircast image (records git commit in the image)
+	docker compose build
+
+docker-up: ## Start MLflow + API in Docker (http://127.0.0.1:8000, MLflow :5000)
+	docker compose up -d --build mlflow api
+
+docker-train: ## Train inside Docker; registers/promotes in the Docker MLflow
+	docker compose run --rm trainer
+
+docker-ps: ## Show container status and health
+	docker compose ps
+
+docker-logs: ## Follow API logs
+	docker compose logs -f api
+
+docker-down: ## Stop containers (keeps volumes: models, prediction logs)
+	docker compose down

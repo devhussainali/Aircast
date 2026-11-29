@@ -12,6 +12,7 @@ Protocol (fixed in advance, so results cannot be cherry-picked):
 from __future__ import annotations
 
 import json
+import os
 import platform
 import subprocess
 import time
@@ -149,7 +150,8 @@ def _git(*args: str) -> str | None:
 
 
 def _git_commit() -> str | None:
-    return _git("rev-parse", "HEAD")
+    # Inside a container there is no .git; the image records its commit at build time.
+    return _git("rev-parse", "HEAD") or os.environ.get("AIRCAST_GIT_COMMIT") or None
 
 
 # Paths whose content determines the model. Generated reports and dvc.lock are excluded: DVC
@@ -161,7 +163,10 @@ def _git_dirty() -> bool | None:
     """True if code/config differ from the recorded commit (then the commit alone is not
     enough to reproduce the model)."""
     status = _git("status", "--porcelain", "--untracked-files=no", "--", *_CODE_PATHS)
-    return None if status is None else bool(status)
+    if status is not None:
+        return bool(status)
+    baked = os.environ.get("AIRCAST_GIT_DIRTY", "").lower()
+    return {"true": True, "false": False}.get(baked)  # unknown -> None
 
 
 def _data_sha(dcfg: DataConfig) -> str | None:
