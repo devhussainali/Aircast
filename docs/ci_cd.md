@@ -44,7 +44,7 @@ tests ────┘
 | `actionlint` 1.7.12 on all workflows | **no problems** |
 | CI steps run locally, exactly as written in `ci.yml` | quality ✅. Tests: unit 48, data 18, model 13, integration 78, all passing. Coverage **93%** (gate 85%) ✅ |
 | Container tests (`make test-docker`) | 6/6 ✅ |
-| **Runs on GitHub** | **Not yet verified.** It needs the repository to be pushed to GitHub (see below). |
+| **Runs on GitHub** | ✅ First run on push to `main` (commit `56b9753`, [run 46263879861](https://github.com/devhussainali/Aircast/actions/runs/46263879861)): quality ✅, tests ✅, docker ✅, publish ✅. Took about 7.5 min. The image is published at `ghcr.io/devhussainali/aircast:latest`. |
 
 ### Coverage note
 
