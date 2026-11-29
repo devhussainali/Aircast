@@ -353,6 +353,19 @@ def load_model(
     return model, info
 
 
+def load_model_version(
+    rcfg: RegistryConfig, version: str, expected_features: list[str]
+) -> tuple[Any, VersionInfo]:
+    """Load a specific version (used by monitoring to analyse the version that predicted)."""
+    info = get_version(rcfg, version=version)
+    if info is None:
+        raise ModelRegistryError(f"version {version} does not exist")
+    if info.tags.get("feature_schema_hash") != feature_schema_hash(expected_features):
+        raise ModelRegistryError(f"version {version} has a different feature schema")
+    model = mlflow.sklearn.load_model(f"models:/{rcfg.registered_model_name}/{version}")
+    return model, info
+
+
 def list_versions(rcfg: RegistryConfig) -> list[dict[str, Any]]:
     client = MlflowClient()
     try:

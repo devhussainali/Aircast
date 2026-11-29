@@ -1,0 +1,737 @@
+{
+  "month": "2016-07",
+  "model_versions": {
+    "2": 1446
+  },
+  "monitoring_reference_version": "2",
+  "drift": {
+    "raw": {
+      "n_reference": 20000,
+      "n_current": 1446,
+      "drift_share": 0.9777777777777777,
+      "n_drifted": 44,
+      "n_features": 45,
+      "drifted_features": [
+        "CO",
+        "DEWP",
+        "NO2",
+        "O3",
+        "PM10",
+        "PRES",
+        "RAIN",
+        "SO2",
+        "TEMP",
+        "WSPM",
+        "co_diff_24",
+        "dewp_spread",
+        "fc_DEWP",
+        "fc_PRES",
+        "fc_RAIN",
+        "fc_TEMP",
+        "fc_WSPM",
+        "fc_dewp_spread",
+        "fc_pres_change",
+        "fc_wind_u",
+        "fc_wind_v",
+        "pm25_diff_24",
+        "pm25_lag_0",
+        "pm25_lag_1",
+        "pm25_lag_12",
+        "pm25_lag_2",
+        "pm25_lag_24",
+        "pm25_lag_3",
+        "pm25_lag_6",
+        "pm25_pm10_ratio",
+        "pm25_roll_max_24",
+        "pm25_roll_mean_12",
+        "pm25_roll_mean_24",
+        "pm25_roll_mean_6",
+        "pm25_roll_std_24",
+        "pres_diff_24",
+        "rain_sum_24",
+        "temp_diff_24",
+        "wd_cos",
+        "wd_sin",
+        "wind_u",
+        "wind_u_mean_6",
+        "wind_v",
+        "wind_v_mean_6"
+      ],
+      "prediction_drift": {
+        "method": "Wasserstein distance (normed)",
+        "score": 0.308235,
+        "threshold": 0.1,
+        "drifted": true
+      },
+      "columns": {
+        "pm25_lag_0": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.24492,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_1": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.229546,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.226767,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_3": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.232504,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.239698,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_12": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.23869,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.236827,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.239624,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_12": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.244915,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.252598,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_std_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.286132,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_max_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.281409,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.226787,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_pm10_ratio": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.293028,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "PM10": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.364056,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "SO2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.634768,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "NO2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.585154,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "CO": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.385512,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "O3": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.61638,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "TEMP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 1.121118,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "PRES": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.976816,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "DEWP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 1.231184,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "RAIN": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.359623,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "WSPM": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.204785,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "co_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.352149,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pres_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.374105,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "temp_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.119127,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "dewp_spread": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.564529,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "rain_sum_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 1.242521,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wd_sin": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.246655,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wd_cos": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.260978,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_u": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.29508,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_v": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.337863,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_u_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.369171,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_v_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.331965,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_TEMP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 1.111475,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_DEWP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 1.247466,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_PRES": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.953557,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_WSPM": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.104782,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_RAIN": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.259193,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_wind_u": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.217005,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_wind_v": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.254079,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_dewp_spread": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.576109,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_pres_change": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.329937,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_temp_change": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.07264,
+          "threshold": 0.1,
+          "drifted": false
+        }
+      },
+      "report": "data_drift_raw.html"
+    },
+    "seasonal": {
+      "n_reference": 2071,
+      "n_current": 1446,
+      "drift_share": 0.8666666666666667,
+      "n_drifted": 39,
+      "n_features": 45,
+      "drifted_features": [
+        "CO",
+        "DEWP",
+        "NO2",
+        "PM10",
+        "PRES",
+        "SO2",
+        "TEMP",
+        "WSPM",
+        "co_diff_24",
+        "dewp_spread",
+        "fc_DEWP",
+        "fc_PRES",
+        "fc_TEMP",
+        "fc_WSPM",
+        "fc_dewp_spread",
+        "fc_temp_change",
+        "fc_wind_v",
+        "pm25_lag_0",
+        "pm25_lag_1",
+        "pm25_lag_12",
+        "pm25_lag_2",
+        "pm25_lag_24",
+        "pm25_lag_3",
+        "pm25_lag_6",
+        "pm25_pm10_ratio",
+        "pm25_roll_max_24",
+        "pm25_roll_mean_12",
+        "pm25_roll_mean_24",
+        "pm25_roll_mean_6",
+        "pm25_roll_std_24",
+        "pres_diff_24",
+        "rain_sum_24",
+        "temp_diff_24",
+        "wd_cos",
+        "wd_sin",
+        "wind_u",
+        "wind_u_mean_6",
+        "wind_v",
+        "wind_v_mean_6"
+      ],
+      "prediction_drift": {
+        "method": "Wasserstein distance (normed)",
+        "score": 0.132421,
+        "threshold": 0.1,
+        "drifted": true
+      },
+      "columns": {
+        "pm25_lag_0": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.145036,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_1": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.11318,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.118874,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_3": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.122409,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.129446,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_12": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.150192,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_lag_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.138892,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.14048,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_12": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.162551,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_mean_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.173829,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_std_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.126877,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_roll_max_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.184449,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pm25_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.078107,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "pm25_pm10_ratio": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.210055,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "PM10": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.182797,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "SO2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.411145,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "NO2": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.278547,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "CO": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.149714,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "O3": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.072202,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "TEMP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.105709,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "PRES": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.30653,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "DEWP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.262953,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "RAIN": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.080276,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "WSPM": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.225277,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "co_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.124692,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "pres_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.143959,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "temp_diff_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.107662,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "dewp_spread": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.13564,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "rain_sum_24": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.385705,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wd_sin": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.193239,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wd_cos": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.118675,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_u": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.221459,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_v": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.191283,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_u_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.285355,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "wind_v_mean_6": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.213388,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_TEMP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.109045,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_DEWP": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.296319,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_PRES": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.285854,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_WSPM": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.165371,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_RAIN": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.044076,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "fc_wind_u": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.090483,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "fc_wind_v": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.147934,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_dewp_spread": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.126797,
+          "threshold": 0.1,
+          "drifted": true
+        },
+        "fc_pres_change": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.064778,
+          "threshold": 0.1,
+          "drifted": false
+        },
+        "fc_temp_change": {
+          "method": "Wasserstein distance (normed)",
+          "score": 0.101847,
+          "threshold": 0.1,
+          "drifted": true
+        }
+      },
+      "report": "data_drift_seasonal.html"
+    },
+    "seasonal_abnormal": {
+      "calibrated": true,
+      "calibration_version": "2",
+      "n_checked": 45,
+      "abnormal_features": [],
+      "abnormal_share": 0.0,
+      "prediction_abnormal": false
+    }
+  },
+  "performance": {
+    "n_predictions": 1446,
+    "n_labelled": 1405,
+    "n_awaiting_or_missing_truth": 41,
+    "model": {
+      "n": 1405,
+      "mae": 26.93557278900189,
+      "rmse": 35.62162939154565,
+      "r2": 0.3124621378931799,
+      "bias": -5.688259253561328,
+      "event_precision": 0.6784968684759917,
+      "event_recall": 0.5772646536412078,
+      "event_f1": 0.6238003838771593,
+      "aqi_category_accuracy": 0.43416370106761565,
+      "skill_vs_persistence": 0.3208707085052014,
+      "mae_by_station": {
+        "Aotizhongxin": 26.02840862579405,
+        "Changping": 23.267576514882197,
+        "Dingling": 24.555118338799726,
+        "Dongsi": 28.627422716958197,
+        "Guanyuan": 31.22077771629752,
+        "Gucheng": 27.039832993494937,
+        "Huairou": 25.80525102495791,
+        "Nongzhanguan": 25.51152526800436,
+        "Shunyi": 27.44747316186607,
+        "Tiantan": 26.73813836791378,
+        "Wanliu": 28.74196101255282,
+        "Wanshouxigong": 29.279960640499684
+      }
+    },
+    "persistence": {
+      "mae": 39.661921708185055,
+      "rmse": 51.601560019453686,
+      "event_recall": 0.5186500888099467,
+      "event_precision": 0.5357798165137615
+    },
+    "reference_test_mae": 37.0023451512239,
+    "share_events": 0.400711743772242,
+    "report": "performance.html"
+  },
+  "operations": {
+    "latency_ms_p50": 34.92468802141957,
+    "latency_ms_p95": 58.85247951664496,
+    "alerts_raised": 499,
+    "replay": {
+      "month": "2016-07",
+      "attempted": 1488,
+      "succeeded": 1446,
+      "failed": {
+        "422": 42
+      },
+      "skipped_no_forecast": 0,
+      "truth_rows": 8928,
+      "seconds": 68.6,
+      "model_versions": {
+        "2": 1446
+      }
+    }
+  },
+  "verdict": "HEALTHY",
+  "alerts": []
+}

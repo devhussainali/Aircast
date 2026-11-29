@@ -63,6 +63,26 @@ ground_truth = Table(
     UniqueConstraint("station", "timestamp", name="uq_truth_station_time"),
 )
 
+monitoring_runs = Table(
+    "monitoring_runs",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("month", String(7), nullable=False, unique=True),
+    Column("created_at", DateTime, nullable=False),
+    Column("model_version", String(16)),
+    Column("n_predictions", Integer, nullable=False),
+    Column("n_labelled", Integer, nullable=False),
+    Column("raw_drift_share", Float),
+    Column("seasonal_drift_share", Float),
+    Column("prediction_drift_seasonal", Boolean),
+    Column("mae", Float),
+    Column("skill_vs_persistence", Float),
+    Column("event_recall", Float),
+    Column("persistence_event_recall", Float),
+    Column("verdict", String(32), nullable=False),
+    Column("summary_json", Text, nullable=False),
+)
+
 
 class PredictionStore:
     def __init__(self, url: str) -> None:
@@ -122,6 +142,21 @@ class PredictionStore:
     def read_ground_truth(self) -> pd.DataFrame:
         with self.engine.connect() as conn:
             return pd.read_sql(select(ground_truth), conn)
+
+    def save_monitoring_run(self, row: dict[str, Any], summary: dict[str, Any]) -> None:
+        """Insert or replace the monitoring result for one month."""
+        record = {
+            **row,
+            "created_at": datetime.now(UTC).replace(tzinfo=None),
+            "summary_json": json.dumps(summary, default=str),
+        }
+        with self.engine.begin() as conn:
+            conn.execute(monitoring_runs.delete().where(monitoring_runs.c.month == row["month"]))
+            conn.execute(insert(monitoring_runs), [record])
+
+    def read_monitoring_runs(self) -> pd.DataFrame:
+        with self.engine.connect() as conn:
+            return pd.read_sql(select(monitoring_runs).order_by(monitoring_runs.c.month), conn)
 
     def count_predictions(self) -> int:
         with self.engine.connect() as conn:

@@ -1,0 +1,47 @@
+# Monitoring and production-replay configuration.
+#
+# Three signals are kept SEPARATE on purpose:
+#   data drift        -> inputs look different        (no labels needed)
+#   prediction drift  -> outputs look different       (no labels needed)
+#   performance       -> forecasts are less accurate  (needs the measured PM2.5, 24 h later)
+# A drift alert is a reason to look, NOT proof the model is failing. Only performance on real
+# labels shows degradation.
+
+replay:
+  # The never-used replay year is sent through the live API month by month.
+  # One forecast per station every N hours (hourly would be 105k requests; 6 h keeps the
+  # replay to minutes while covering every hour-of-day class over a month).
+  issue_every_hours: 6
+  batch_size: 48            # forecasts per POST /predict/batch call
+  history_hours: 28         # observations sent per request (the API minimum)
+  source_tag: replay        # stored with each prediction (vs. "api" for normal traffic)
+  timeout_s: 120
+
+reference:
+  sample_rows: 20000        # sample of the champion's training rows used as drift reference
+  seed: 42
+
+drift:
+  # Deterministic calendar features shift by construction from month to month (e.g. "month"
+  # is constant within a month), so drifting is meaningless for them.
+  exclude_features:
+    [station, hour, month, dayofweek, hour_sin, hour_cos, month_sin, month_cos,
+     dow_sin, dow_cos, heating_season]
+  # FALLBACK (only used when no calibration exists): alert when more than this share of
+  # features drift by Evidently's default per-feature tests in the SEASONAL view.
+  seasonal_drift_share_alert: 0.5
+  # CALIBRATED drift (preferred; `aircast calibrate-drift`). Finding (2026-11-29): even in
+  # months where the model is known to be good (test period, +40% skill), Evidently's defaults
+  # flag 80-100% of features, because the weather of a given month varies a lot between years.
+  # So each feature gets its own "normal" range: the worst drift score it showed in those
+  # known-good months, plus this margin. Both numbers below were fixed BEFORE re-scoring the
+  # replay year, so they are not tuned to it.
+  calibration_margin: 0.25
+  # Alert when more than this share of monitored features drift beyond their normal range.
+  abnormal_share_alert: 0.3
+
+performance:
+  min_labelled_rows: 200            # fewer matched forecast/measurement pairs -> no verdict
+  min_skill_vs_persistence: 0.10    # same bar as the training quality gate
+  # Event recall must stay >= this fraction of persistence's recall on the same rows.
+  min_event_recall_vs_persistence: 0.9

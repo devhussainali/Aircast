@@ -281,3 +281,45 @@ def load_registry_config(
 ) -> RegistryConfig:
     settings = settings or get_settings()
     return RegistryConfig.model_validate(load_yaml(path or settings.configs_path / "registry.yaml"))
+
+
+class ReplayConfig(_Strict):
+    issue_every_hours: int = Field(ge=1, le=24)
+    batch_size: int = Field(ge=1, le=100)
+    history_hours: int = Field(ge=1)
+    source_tag: str
+    timeout_s: int = 120
+
+
+class ReferenceConfig(_Strict):
+    sample_rows: int = Field(ge=100)
+    seed: int
+
+
+class DriftConfig(_Strict):
+    exclude_features: list[str]
+    seasonal_drift_share_alert: float = Field(gt=0, le=1)
+    calibration_margin: float = Field(ge=0)
+    abnormal_share_alert: float = Field(gt=0, le=1)
+
+
+class PerformanceConfig(_Strict):
+    min_labelled_rows: int = Field(ge=1)
+    min_skill_vs_persistence: float
+    min_event_recall_vs_persistence: float = Field(ge=0)
+
+
+class MonitoringConfig(_Strict):
+    replay: ReplayConfig
+    reference: ReferenceConfig
+    drift: DriftConfig
+    performance: PerformanceConfig
+
+
+def load_monitoring_config(
+    path: Path | None = None, settings: Settings | None = None
+) -> MonitoringConfig:
+    settings = settings or get_settings()
+    return MonitoringConfig.model_validate(
+        load_yaml(path or settings.configs_path / "monitoring.yaml")
+    )

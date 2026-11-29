@@ -1,0 +1,12 @@
+{
+  "month": "2016-11",
+  "attempted": 1440,
+  "succeeded": 1440,
+  "failed": {},
+  "skipped_no_forecast": 0,
+  "truth_rows": 8640,
+  "seconds": 43.4,
+  "model_versions": {
+    "2": 1440
+  }
+}

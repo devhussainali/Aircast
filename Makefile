@@ -7,7 +7,8 @@ RUN := $(UV) run
 export PYTHONPATH := src
 
 .PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve \
-	docker-build docker-up docker-train docker-ps docker-logs docker-down
+	docker-build docker-up docker-train docker-ps docker-logs docker-down \
+	calibrate-drift replay monitor simulate
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -75,6 +76,21 @@ metrics: ## Show current DVC-tracked metrics (and diff vs. last commit)
 
 serve: ## Run the prediction API at http://127.0.0.1:8000 (docs at /docs)
 	$(RUN) aircast serve
+
+# ---------------------------------------------------------------- Monitoring
+API_URL ?= http://127.0.0.1:8000
+
+calibrate-drift: ## Learn each feature's normal drift range on the known-good test period
+	$(RUN) aircast calibrate-drift
+
+replay: ## Replay one month through the API: make replay MONTH=2016-03 [API_URL=...]
+	$(RUN) aircast replay --month $(MONTH) --api-url $(API_URL)
+
+monitor: ## Monitoring report for one month: make monitor MONTH=2016-03
+	$(RUN) aircast monitor --month $(MONTH)
+
+simulate: ## Replay + monitor the whole replay year (API must be running at API_URL)
+	$(RUN) aircast simulate --api-url $(API_URL)
 
 # ---------------------------------------------------------------- Docker
 # Record the git commit (and whether code/config had uncommitted changes) inside the image.

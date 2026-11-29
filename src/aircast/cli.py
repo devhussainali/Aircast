@@ -10,6 +10,7 @@ import argparse
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 from aircast.config import get_settings, load_data_config
 from aircast.logging_utils import configure_logging, get_logger
@@ -119,6 +120,102 @@ def _cmd_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def _monitoring_context() -> dict[str, Any]:
+    from aircast.config import load_feature_config, load_monitoring_config, load_registry_config
+    from aircast.serving.prediction_store import PredictionStore
+
+    settings = get_settings()
+    return {
+        "settings": settings,
+        "dcfg": load_data_config(),
+        "fcfg": load_feature_config(),
+        "mcfg": load_monitoring_config(),
+        "rcfg": load_registry_config(),
+        "store": PredictionStore(settings.db_url),
+        "report_root": settings.home / "reports" / "monitoring",
+        "cache_dir": settings.home / "data" / "reference",
+    }
+
+
+def _replay(ctx: dict[str, Any], month: str, api_url: str) -> None:
+    from aircast.simulation.replay import Replayer, save_replay_result
+
+    replayer = ctx.get("replayer")
+    if replayer is None:
+        replayer = Replayer(ctx["dcfg"], ctx["fcfg"], ctx["mcfg"], ctx["store"], api_url)
+        ctx["replayer"] = replayer
+    save_replay_result(replayer.replay_month(month), ctx["report_root"] / month)
+
+
+def _monitor(ctx: dict[str, Any], month: str, source: str | None) -> dict[str, Any]:
+    import pandas as pd
+
+    from aircast.features.build import feature_columns
+    from aircast.models import registry
+    from aircast.monitoring.monitor import load_month, run_monitoring
+
+    registry.configure(ctx["settings"])
+    current = load_month(ctx["store"], month, source)
+    if current.empty:
+        raise SystemExit(f"no predictions issued in {month}; run `aircast replay` first")
+    version = str(current["model_version"].mode().iloc[0])  # the version that predicted
+    model, info = registry.load_model_version(ctx["rcfg"], version, feature_columns(ctx["fcfg"]))
+    if "clean" not in ctx:
+        ctx["clean"] = pd.read_parquet(ctx["dcfg"].paths.interim_dir / "clean.parquet")
+    return run_monitoring(
+        month=month, store=ctx["store"], model=model, info=info, clean=ctx["clean"],
+        dcfg=ctx["dcfg"], fcfg=ctx["fcfg"], mcfg=ctx["mcfg"], report_root=ctx["report_root"],
+        cache_dir=ctx["cache_dir"], source=source,
+    )  # fmt: skip
+
+
+def _cmd_calibrate_drift(args: argparse.Namespace) -> int:
+    import json
+
+    import pandas as pd
+
+    from aircast.features.build import feature_columns
+    from aircast.models import registry
+    from aircast.monitoring.monitor import calibrate_seasonal_drift
+
+    ctx = _monitoring_context()
+    registry.configure(ctx["settings"])
+    model, info = registry.load_model(ctx["rcfg"], feature_columns(ctx["fcfg"]))
+    clean = pd.read_parquet(ctx["dcfg"].paths.interim_dir / "clean.parquet")
+    result = calibrate_seasonal_drift(
+        model=model, info=info, clean=clean, dcfg=ctx["dcfg"], fcfg=ctx["fcfg"],
+        mcfg=ctx["mcfg"], cache_dir=ctx["cache_dir"], out_dir=ctx["report_root"] / "calibration",
+    )  # fmt: skip
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+def _cmd_replay(args: argparse.Namespace) -> int:
+    _replay(_monitoring_context(), args.month, args.api_url)
+    return 0
+
+
+def _cmd_monitor(args: argparse.Namespace) -> int:
+    summary = _monitor(_monitoring_context(), args.month, args.source)
+    print(f"{args.month}: {summary['verdict']}")
+    for alert in summary["alerts"]:
+        print(f"  - {alert}")
+    return 0
+
+
+def _cmd_simulate(args: argparse.Namespace) -> int:
+    """Replay + monitor several months in order (the production simulation)."""
+    from aircast.simulation.replay import replay_months
+
+    ctx = _monitoring_context()
+    months = args.months or replay_months(ctx["dcfg"])
+    for month in months:
+        _replay(ctx, month, args.api_url)
+        summary = _monitor(ctx, month, ctx["mcfg"].replay.source_tag)
+        print(f"{month}: {summary['verdict']}  " + " | ".join(summary["alerts"]), flush=True)
+    return 0
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -140,6 +237,13 @@ COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
     "train": ("Train, log to MLflow, register and (if allowed) promote the best model", _cmd_train),
     "models": ("Registry: list | info | promote | rollback", _cmd_models),
     "serve": ("Run the prediction API (FastAPI + uvicorn)", _cmd_serve),
+    "replay": ("Send one replay month through the live API (+ ground truth)", _cmd_replay),
+    "monitor": ("Drift + performance monitoring report for one month", _cmd_monitor),
+    "calibrate-drift": ("Measure normal seasonal drift on the test period", _cmd_calibrate_drift),
+    "simulate": (
+        "Replay and monitor several months (default: the whole replay year)",
+        _cmd_simulate,
+    ),
 }
 
 
@@ -158,6 +262,14 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--force", action="store_true", help="Re-extract even if present")
         if name == "train":
             p.add_argument("--models", nargs="+", default=None, help="Subset of candidates")
+        if name in ("replay", "simulate"):
+            p.add_argument("--api-url", default="http://127.0.0.1:8000")
+        if name in ("replay", "monitor"):
+            p.add_argument("--month", required=True, help="YYYY-MM inside the replay period")
+        if name == "monitor":
+            p.add_argument("--source", default="replay", help="prediction source tag filter")
+        if name == "simulate":
+            p.add_argument("--months", nargs="+", default=None, help="default: all replay months")
         if name == "serve":
             p.add_argument("--host", default="127.0.0.1")
             p.add_argument("--port", type=int, default=8000)

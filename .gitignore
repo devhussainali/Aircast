@@ -30,3 +30,9 @@ aircast.db
 .idea/
 .vscode/
 reports/logs/mlflow_ui.log
+
+# Monitoring: Evidently HTML reports are ~6 MB each (regenerate with `make monitor`);
+# the JSON summaries hold every number and are committed.
+reports/monitoring/**/*.html
+# Monitoring reference samples (rebuilt automatically from data + the model version)
+/data/reference/
