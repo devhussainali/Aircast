@@ -1,0 +1,26 @@
+# Model registry and promotion rules.
+#
+# Lifecycle of a trained model:
+#   1. Every training run is logged to MLflow (params, metrics, artifacts), approved or not.
+#   2. Only runs that pass the quality gates are REGISTERED as a new model version.
+#   3. A registered version gets alias "challenger".
+#   4. It is PROMOTED to alias "champion" only if the rules below say so. The previous champion
+#      keeps alias "previous_champion" so a rollback is one command.
+#   5. The API only ever loads "champion" (never "latest").
+
+experiment_name: aircast-pm25-24h
+registered_model_name: aircast-pm25
+
+aliases:
+  champion: champion
+  challenger: challenger
+  previous: previous_champion
+
+promotion:
+  # The candidate must beat the champion's MAE by at least this fraction, measured on the SAME
+  # evaluation window (metrics from different windows are not comparable and never auto-promote).
+  min_relative_mae_improvement: 0.02
+  # ...and no single station may get worse than this fraction (protects minority stations).
+  max_station_mae_degradation: 0.10
+  # ...and it must not lose high-pollution events compared with the champion.
+  max_event_recall_drop: 0.02

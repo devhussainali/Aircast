@@ -20,7 +20,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
 import sklearn
@@ -75,6 +74,7 @@ class TrainingResult:
     test: dict[str, Any] | None
     test_baselines: dict[str, dict[str, Any]]
     metadata: dict[str, Any] = field(default_factory=dict)
+    input_example: pd.DataFrame | None = None  # a few real rows, logged with the model
 
 
 def _xy(df: pd.DataFrame, fcfg: FeatureConfig) -> tuple[pd.DataFrame, pd.Series]:
@@ -248,6 +248,8 @@ def run_experiments(
         "event_threshold": thr,
         "stations": sorted(full["station"].unique().tolist()),
         "train_window": [str(full["timestamp"].min()), str(full["timestamp"].max())],
+        # Metrics are only comparable between models evaluated on the same window.
+        "eval_window": list(dcfg.split.test),
         "n_train_rows": len(full),
         "selection_metric": "validation_mae",
         "validation_metrics": best.validation,
@@ -261,14 +263,22 @@ def run_experiments(
         "random_seed": mcfg.random_seed,
     }
     return TrainingResult(results, best.name, best.params, final, test_metrics, test_baselines,
-                          metadata)  # fmt: skip
+                          metadata, X_full.head(5).reset_index(drop=True))  # fmt: skip
 
 
-def save_training_outputs(result: TrainingResult, model_dir: Path, report_dir: Path) -> None:
-    model_dir.mkdir(parents=True, exist_ok=True)
+def save_training_outputs(result: TrainingResult, report_dir: Path) -> None:
+    """Write human-readable reports. The MODEL itself lives only in the MLflow registry, so
+    there is exactly one place the API can load it from."""
     report_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump(result.model, model_dir / "model.joblib")
-    (model_dir / "metadata.json").write_text(json.dumps(result.metadata, indent=2, default=str))
+    (report_dir / "metadata.json").write_text(json.dumps(result.metadata, indent=2, default=str))
+    # Small flat metrics file: tracked by DVC (`dvc metrics show / diff`).
+    flat = {
+        "selected": result.selected,
+        "approved": result.metadata["approved"],
+        "val_mae": result.metadata["validation_metrics"]["mae"],
+        **{f"test_{k}": v for k, v in (result.test or {}).items() if isinstance(v, float)},
+    }
+    (report_dir / "metrics.json").write_text(json.dumps(flat, indent=2))
 
     rows = [r.summary_row() for r in result.experiments]
     pd.DataFrame(rows).to_csv(report_dir / "experiments.csv", index=False)

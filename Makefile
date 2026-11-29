@@ -6,7 +6,7 @@ RUN := $(UV) run
 # editable install. Putting src/ on PYTHONPATH makes `import aircast` work regardless.
 export PYTHONPATH := src
 
-.PHONY: help setup lint format typecheck test test-all data validate preprocess train
+.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -41,5 +41,20 @@ validate: ## Validate raw data, write reports/validation/raw_validation.json
 preprocess: ## Clean data -> data/interim/clean.parquet
 	$(RUN) aircast preprocess
 
-train: ## Run experiments and save the selected model
+train: ## Train, log to MLflow, register and promote (if the rules allow)
 	$(RUN) aircast train
+
+models: ## List registered model versions and their aliases
+	$(RUN) aircast models list
+
+champion: ## Show the current champion model version and its tags
+	$(RUN) aircast models info --alias champion
+
+promote: ## Promote a version: make promote VERSION=3 REASON="..."
+	$(RUN) aircast models promote --version $(VERSION) --reason "$(REASON)"
+
+rollback: ## Roll the champion back to the previous champion
+	$(RUN) aircast models rollback --reason "$(or $(REASON),manual rollback)"
+
+mlflow-ui: ## Open the MLflow UI at http://127.0.0.1:5000 (local SQLite backend)
+	$(RUN) mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000

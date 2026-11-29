@@ -34,12 +34,24 @@ class Settings(BaseSettings):
 
     home: Path = Field(default_factory=Path.cwd, description="Project root directory")
     config_dir: Path | None = None
+    # MLflow tracking server / backend store. Default: a local SQLite file in the project.
+    # In Docker this points at the MLflow service, e.g. http://mlflow:5000
+    mlflow_tracking_uri: str | None = None
     log_level: str = "INFO"
     log_format: str = "text"  # "text" for humans, "json" for containers/log shippers
 
     @property
     def configs_path(self) -> Path:
         return self.config_dir or self.home / "configs"
+
+    @property
+    def tracking_uri(self) -> str:
+        return self.mlflow_tracking_uri or f"sqlite:///{self.home.resolve() / 'mlflow.db'}"
+
+    @property
+    def artifact_root(self) -> Path:
+        """Where a *local* backend stores artifacts (ignored when using a tracking server)."""
+        return self.home.resolve() / "mlartifacts"
 
 
 class _Strict(BaseModel):
@@ -233,3 +245,29 @@ def load_feature_config(
 def load_model_config(path: Path | None = None, settings: Settings | None = None) -> ModelConfig:
     settings = settings or get_settings()
     return ModelConfig.model_validate(load_yaml(path or settings.configs_path / "model.yaml"))
+
+
+class AliasConfig(_Strict):
+    champion: str
+    challenger: str
+    previous: str
+
+
+class PromotionRules(_Strict):
+    min_relative_mae_improvement: float = Field(ge=0, lt=1)
+    max_station_mae_degradation: float = Field(ge=0)
+    max_event_recall_drop: float = Field(ge=0, le=1)
+
+
+class RegistryConfig(_Strict):
+    experiment_name: str
+    registered_model_name: str
+    aliases: AliasConfig
+    promotion: PromotionRules
+
+
+def load_registry_config(
+    path: Path | None = None, settings: Settings | None = None
+) -> RegistryConfig:
+    settings = settings or get_settings()
+    return RegistryConfig.model_validate(load_yaml(path or settings.configs_path / "registry.yaml"))

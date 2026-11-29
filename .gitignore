@@ -29,3 +29,4 @@ aircast.db
 .DS_Store
 .idea/
 .vscode/
+reports/logs/mlflow_ui.log

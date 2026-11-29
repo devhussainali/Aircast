@@ -1,12 +1,20 @@
 uv run aircast train
-15:00:29 INFO    aircast.models.train: rows: train=153293 validation=101639 test=50818
-15:00:29 INFO    aircast.models.train: baseline persistence  val MAE=56.65
-15:00:29 INFO    aircast.models.train: baseline climatology  val MAE=56.35
-15:00:36 INFO    aircast.models.train: model ridge          val MAE=37.69 skill=0.335 (7s) params={'alpha': 100.0}
-15:01:30 INFO    aircast.models.train: model random_forest  val MAE=34.37 skill=0.393 (54s) params={'n_estimators': 150, 'max_depth': 18, 'min_samples_leaf': 10, 'max_features': 0.3, 'max_samples': 0.3}
-15:06:32 INFO    aircast.models.train: model hist_gb        val MAE=32.68 skill=0.423 (301s) params={'learning_rate': 0.05, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.0}
-15:10:16 INFO    aircast.models.train: model hist_gb_mae    val MAE=32.70 skill=0.423 (224s) params={'loss': 'absolute_error', 'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.1}
-15:10:16 INFO    aircast.models.train: selected hist_gb (validation MAE 32.68)
-15:10:26 INFO    aircast.models.train: TEST (touched once): MAE=37.00 skill=0.399
-15:10:26 INFO    aircast.cli: selected hist_gb; outputs in artifacts/model and reports/evaluation
+15:34:53 INFO    aircast.models.train: rows: train=153293 validation=101639 test=50818
+15:34:53 INFO    aircast.models.train: baseline persistence  val MAE=56.65
+15:34:53 INFO    aircast.models.train: baseline climatology  val MAE=56.35
+15:35:00 INFO    aircast.models.train: model ridge          val MAE=37.69 skill=0.335 (6s) params={'alpha': 100.0}
+15:35:51 INFO    aircast.models.train: model random_forest  val MAE=34.37 skill=0.393 (51s) params={'n_estimators': 150, 'max_depth': 18, 'min_samples_leaf': 10, 'max_features': 0.3, 'max_samples': 0.3}
+15:40:21 INFO    aircast.models.train: model hist_gb        val MAE=32.68 skill=0.423 (269s) params={'learning_rate': 0.05, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.0}
+15:43:19 INFO    aircast.models.train: model hist_gb_mae    val MAE=32.70 skill=0.423 (177s) params={'loss': 'absolute_error', 'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.1}
+15:43:19 INFO    aircast.models.train: selected hist_gb (validation MAE 32.68)
+15:43:29 INFO    aircast.models.train: TEST (touched once): MAE=37.00 skill=0.399
+/Users/macbook/Desktop/MLOps/.venv/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/11/29 15:43:30 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+15:43:31 INFO    aircast.models.registry: logged MLflow run 9bdff9f294884ee0b14289ff86212a7a (experiment aircast-pm25-24h)
+Successfully registered model 'aircast-pm25'.
+Created version '1' of model 'aircast-pm25'.
+15:43:31 INFO    aircast.models.registry: registered aircast-pm25 version 1 (alias challenger)
+Downloading artifacts:   0%|          | 0/1 [00:00<?, ?it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 2049.00it/s]Downloading artifacts: 100%|██████████| 1/1 [00:00<00:00, 1776.49it/s]
+15:43:31 INFO    aircast.models.registry: promoted version 1 to champion (no current champion; first approved model)
 train exit code: 0

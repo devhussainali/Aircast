@@ -53,27 +53,78 @@ def _cmd_preprocess(args: argparse.Namespace) -> int:
 
 
 def _cmd_train(args: argparse.Namespace) -> int:
+    """Train -> log to MLflow -> register (if approved) -> promote (if the rules allow)."""
     import pandas as pd
 
-    from aircast.config import load_feature_config, load_model_config
+    from aircast.config import load_feature_config, load_model_config, load_registry_config
+    from aircast.models import registry
     from aircast.models.train import run_experiments, save_training_outputs
 
-    dcfg = load_data_config()
+    settings = get_settings()
+    dcfg, rcfg = load_data_config(), load_registry_config()
     clean = pd.read_parquet(dcfg.paths.interim_dir / "clean.parquet")
     result = run_experiments(
         clean, dcfg, load_feature_config(), load_model_config(), candidates=args.models
     )
-    home = get_settings().home
-    save_training_outputs(result, home / "artifacts" / "model", home / "reports" / "evaluation")
-    log.info("selected %s; outputs in artifacts/model and reports/evaluation", result.selected)
-    return 0 if result.metadata["approved"] else 1
+    report_dir = settings.home / "reports" / "evaluation"
+    save_training_outputs(result, report_dir)
+    context = [settings.configs_path / f for f in ("data.yaml", "features.yaml", "model.yaml")]
+    run_id, model_uri = registry.log_training_run(
+        result, rcfg, settings, [*context, report_dir / "metrics.json"]
+    )
+    if not result.metadata["approved"]:
+        log.error("model rejected by the quality gates; run %s logged but NOT registered", run_id)
+        return 1
+    version = registry.register_version(run_id, model_uri, result.metadata, rcfg)
+    champion = registry.get_version(rcfg, alias=rcfg.aliases.champion)
+    decision = registry.decide_promotion(
+        result.metadata, champion.metadata if champion else None, rcfg
+    )
+    if decision.promote:
+        registry.promote(version, rcfg, "; ".join(decision.reasons))
+    else:
+        log.warning("version %s stays %s: %s", version, rcfg.aliases.challenger, decision.reasons)
+    return 0
+
+
+def _cmd_models(args: argparse.Namespace) -> int:
+    """Inspect and manage registered model versions."""
+    import json
+
+    from aircast.config import load_registry_config
+    from aircast.models import registry
+
+    rcfg = load_registry_config()
+    registry.configure(get_settings())
+    if args.action == "list":
+        rows = registry.list_versions(rcfg)
+        if not rows:
+            print("no registered versions")
+        for r in rows:
+            print(json.dumps(r))
+    elif args.action == "info":
+        info = registry.get_version(rcfg, alias=args.alias)
+        if info is None:
+            print(f"no version has alias {args.alias!r}")
+            return 1
+        print(json.dumps({"version": info.version, "aliases": info.aliases, "tags": info.tags},
+                         indent=2))  # fmt: skip
+    elif args.action == "promote":
+        if args.version is None:
+            raise SystemExit("--version is required for promote")
+        registry.promote(args.version, rcfg, args.reason or "manual promotion")
+    elif args.action == "rollback":
+        restored = registry.rollback(rcfg, args.reason or "manual rollback")
+        print(f"champion is now version {restored}")
+    return 0
 
 
 COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
     "ingest": ("Download (or copy), checksum and extract the raw dataset", _cmd_ingest),
     "validate": ("Validate raw data and write a JSON report", _cmd_validate),
     "preprocess": ("Clean raw data into data/interim/clean.parquet", _cmd_preprocess),
-    "train": ("Run baselines + model experiments, select and save the best model", _cmd_train),
+    "train": ("Train, log to MLflow, register and (if allowed) promote the best model", _cmd_train),
+    "models": ("Registry: list | info | promote | rollback", _cmd_models),
 }
 
 
@@ -92,6 +143,11 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--force", action="store_true", help="Re-extract even if present")
         if name == "train":
             p.add_argument("--models", nargs="+", default=None, help="Subset of candidates")
+        if name == "models":
+            p.add_argument("action", choices=["list", "info", "promote", "rollback"])
+            p.add_argument("--alias", default="champion", help="for `info`")
+            p.add_argument("--version", default=None, help="for `promote`")
+            p.add_argument("--reason", default=None, help="audit note for promote/rollback")
     return parser
 
 

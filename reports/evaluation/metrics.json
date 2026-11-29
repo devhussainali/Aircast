@@ -1,0 +1,14 @@
+{
+  "selected": "hist_gb",
+  "approved": true,
+  "val_mae": 32.683981799203075,
+  "test_mae": 37.002352718003436,
+  "test_rmse": 67.02569562106873,
+  "test_r2": 0.5649041323087307,
+  "test_bias": -12.097925319170773,
+  "test_event_precision": 0.8205643968526297,
+  "test_event_recall": 0.7669763326697633,
+  "test_event_f1": 0.7928659216280333,
+  "test_aqi_category_accuracy": 0.5218623322444803,
+  "test_skill_vs_persistence": 0.39947325427907376
+}

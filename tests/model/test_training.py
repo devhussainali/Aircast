@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import joblib
 import numpy as np
 import pandas as pd
 import pytest
@@ -164,15 +163,13 @@ def test_run_experiments_end_to_end(
     assert result.metadata["validation_metrics"]["mae"] == best_val  # selection rule
     assert result.test is not None and "skill_vs_persistence" in result.test
 
-    save_training_outputs(result, tmp_path / "model", tmp_path / "reports")
-    loaded = joblib.load(tmp_path / "model" / "model.joblib")
-    meta = json.loads((tmp_path / "model" / "metadata.json").read_text())
-    table = build_training_table(clean, fcfg)
-    X = table[feature_columns(fcfg)].head(50)
-    np.testing.assert_allclose(loaded.predict(X), result.model.predict(X))  # save/load identical
+    save_training_outputs(result, tmp_path / "reports")
+    meta = json.loads((tmp_path / "reports" / "metadata.json").read_text())
+    metrics = json.loads((tmp_path / "reports" / "metrics.json").read_text())
     assert meta["feature_columns"] == feature_columns(fcfg)
-    assert isinstance(meta["approved"], bool)
-    assert (tmp_path / "reports" / "experiments.csv").exists()
+    assert meta["eval_window"] == list(sample_cfg.split.test)
+    assert isinstance(meta["approved"], bool) and metrics["approved"] == meta["approved"]
+    assert result.input_example is not None and len(result.input_example) == 5
 
 
 def _result(name: str, mae: float, recall: float, skill: float, baseline: bool = False):
