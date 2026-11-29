@@ -94,6 +94,50 @@ class Replayer:
             columns={OBSERVED_TARGET: "pm25"}
         )
 
+    @classmethod
+    def from_frames(
+        cls,
+        dcfg: DataConfig,
+        fcfg: FeatureConfig,
+        mcfg: MonitoringConfig,
+        store: PredictionStore,
+        api_url: str,
+        *,
+        observations: pd.DataFrame,
+        forecast: pd.DataFrame,
+        truth: pd.DataFrame,
+    ) -> Replayer:
+        """Build from pre-extracted tables (the dashboard bundle) instead of the full dataset.
+
+        ``observations``: station, timestamp, raw numeric columns, wd. ``forecast``: the
+        forecast-proxy rows (station, timestamp, fc_*). ``truth``: station, timestamp, pm25.
+        """
+        self = cls.__new__(cls)
+        self.dcfg, self.fcfg, self.cfg, self.store = dcfg, fcfg, mcfg.replay, store
+        self.api_url = api_url.rstrip("/")
+        self._client = None
+        self._obs = {
+            str(s): g.set_index("timestamp").sort_index()[[*NUMERIC_COLUMNS, "wd"]]
+            for s, g in observations.groupby("station")
+        }
+        self._proxy = forecast.set_index(["station", "timestamp"])
+        self._truth = truth[["station", "timestamp", "pm25"]]
+        return self
+
+    def tables(self, start: pd.Timestamp, end: pd.Timestamp) -> dict[str, pd.DataFrame]:
+        """The slices needed to rebuild requests for issue times in [start, end]."""
+        lo = start - pd.Timedelta(hours=self.cfg.history_hours)
+        obs = pd.concat(
+            [g.loc[lo:end].reset_index().assign(station=s) for s, g in self._obs.items()],
+            ignore_index=True,
+        )
+        proxy = self._proxy.reset_index()
+        proxy = proxy[proxy["timestamp"].between(start, end)]
+        t = self._truth
+        truth = t[t["timestamp"].between(start, end + pd.Timedelta(hours=self.fcfg.horizon_hours))]
+        return {"observations": obs, "forecast": proxy.reset_index(drop=True),
+                "truth": truth.reset_index(drop=True)}  # fmt: skip
+
     def stations(self) -> list[str]:
         return sorted(self._obs)
 

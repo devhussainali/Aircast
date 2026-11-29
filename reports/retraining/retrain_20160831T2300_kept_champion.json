@@ -1,0 +1,149 @@
+{
+  "decision": "kept_champion",
+  "as_of": "2016-08-31 23:00:00",
+  "trigger": "schedule",
+  "champion_version_before": "2",
+  "candidate_version": "4",
+  "run_id": "14e6d2581cfb4950ad97250bec0bf842",
+  "eval_window": [
+    "2016-08-02",
+    "2016-08-31"
+  ],
+  "gates": [
+    {
+      "name": "data",
+      "passed": true,
+      "reasons": [
+        "52992 new raw rows: 10 checks, errors=[], warnings=['PM2.5_gaps_over_24h']"
+      ]
+    },
+    {
+      "name": "absolute",
+      "passed": true,
+      "reasons": [
+        "skill vs persistence 0.408 >= 0.100"
+      ]
+    },
+    {
+      "name": "serving",
+      "passed": true,
+      "reasons": [
+        "200 golden rows, max abs diff 0"
+      ]
+    },
+    {
+      "name": "relative",
+      "passed": false,
+      "reasons": [
+        "MAE 17.36 not better than required 17.13",
+        "event recall dropped 0.683 -> 0.601"
+      ]
+    }
+  ],
+  "metrics": {
+    "candidate": {
+      "n": 8286,
+      "mae": 17.364744906513607,
+      "rmse": 23.561058155104583,
+      "r2": 0.5111002346417506,
+      "bias": 4.060257992664536,
+      "event_precision": 0.5817361894024803,
+      "event_recall": 0.6006984866123399,
+      "event_f1": 0.5910652920962199,
+      "aqi_category_accuracy": 0.6177890417571807,
+      "skill_vs_persistence": 0.40791531195708974,
+      "mae_by_station": {
+        "Aotizhongxin": 17.360481114996162,
+        "Changping": 15.797943578079039,
+        "Dingling": 14.466700147117942,
+        "Dongsi": 18.431675356144897,
+        "Guanyuan": 18.285832199326535,
+        "Gucheng": 18.055962848410953,
+        "Huairou": 16.271963775669136,
+        "Nongzhanguan": 17.386501336028953,
+        "Shunyi": 18.17000483520293,
+        "Tiantan": 18.088554914018793,
+        "Wanliu": 17.430790856173306,
+        "Wanshouxigong": 18.60091309777253
+      }
+    },
+    "champion": {
+      "n": 8286,
+      "mae": 17.484104631042598,
+      "rmse": 23.703575664335776,
+      "r2": 0.5051677753398103,
+      "bias": 5.983010882260311,
+      "event_precision": 0.5609173435260392,
+      "event_recall": 0.6833527357392316,
+      "event_f1": 0.6161112568879559,
+      "aqi_category_accuracy": 0.6186338402124064,
+      "skill_vs_persistence": 0.40384551043434314,
+      "mae_by_station": {
+        "Aotizhongxin": 17.289492609593918,
+        "Changping": 15.857846046977176,
+        "Dingling": 14.687713120695129,
+        "Dongsi": 18.46824155092747,
+        "Guanyuan": 18.493015915078878,
+        "Gucheng": 18.204167220395927,
+        "Huairou": 16.216702912042162,
+        "Nongzhanguan": 17.384939119101272,
+        "Shunyi": 18.277349480254234,
+        "Tiantan": 18.54901412732254,
+        "Wanliu": 17.398835586748266,
+        "Wanshouxigong": 18.955720956767145
+      }
+    },
+    "persistence": {
+      "n": 8286,
+      "mae": 29.328143857108376,
+      "rmse": 40.167923829282095,
+      "r2": -0.42098343755191503,
+      "bias": 1.2429398986241853,
+      "event_precision": 0.3089983022071307,
+      "event_recall": 0.3178114086146682,
+      "event_f1": 0.3133428981348637,
+      "aqi_category_accuracy": 0.498189717595945,
+      "mae_by_station": {
+        "Aotizhongxin": 30.2020202020202,
+        "Changping": 23.6875,
+        "Dingling": 24.654518950437318,
+        "Dongsi": 32.10709117221418,
+        "Guanyuan": 29.84748201438849,
+        "Gucheng": 30.51226551226551,
+        "Huairou": 26.91291727140784,
+        "Nongzhanguan": 31.46906474820144,
+        "Shunyi": 30.728467153284672,
+        "Tiantan": 30.926900584795323,
+        "Wanliu": 29.65945165945166,
+        "Wanshouxigong": 31.162824207492797
+      }
+    },
+    "n_train_rows": 348915,
+    "n_eval_rows": 8286,
+    "fit_seconds": 13.6
+  },
+  "reasons": [
+    "v4 stays challenger; champion v2 keeps serving"
+  ],
+  "trigger_details": {
+    "as_of": "2016-08-31 23:00:00",
+    "fired": [
+      "schedule"
+    ],
+    "reasons": [
+      "92 days since 2016-05-31 23:00:00 (limit 90)"
+    ],
+    "checks": {
+      "champion_version": "2",
+      "champion_data_cutoff": "2016-02-29 23:00:00",
+      "new_labelled_days": 184,
+      "latest_monitoring": {
+        "month": "2016-08",
+        "model_version": "2",
+        "verdict": "HEALTHY"
+      },
+      "days_since_cutoff_or_last_attempt": 92.0
+    },
+    "should_retrain": true
+  }
+}

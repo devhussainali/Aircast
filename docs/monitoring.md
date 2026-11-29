@@ -99,6 +99,7 @@ make serve                         # API (or point API_URL at the Docker API)
 make calibrate-drift               # learn normal drift ranges (once per champion)
 make simulate API_URL=http://127.0.0.1:8000   # replay + monitor the whole year (~15 min)
 make replay MONTH=2016-12 && make monitor MONTH=2016-12   # a single month
+make simulate-retrain              # the same, plus automatic retraining after each month (docs/retraining.md)
 ```
 
 **Outputs:**

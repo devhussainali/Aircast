@@ -2,6 +2,9 @@
 
 Every value on this page comes from a live backend (API, MLflow, operational DB). When a
 backend is unreachable, the page says so instead of showing placeholder numbers.
+
+With ``AIRCAST_BUNDLE_DIR`` set (Streamlit Cloud), the same page reads a committed snapshot of
+those backends instead, and runs the champion in-process (see ``dashboard/bundle.py``).
 """
 
 from __future__ import annotations
@@ -38,29 +41,53 @@ rcfg, mcfg = load_registry_config(), load_monitoring_config()
 THEME = getattr(getattr(st.context, "theme", None), "type", None) or "light"
 
 
+# Cached resources are keyed by their source: Streamlit keeps them for the whole process.
+@st.cache_resource(show_spinner="Loading the bundled champion model…")
+def _bundle(bundle_dir: str | None) -> Any:
+    if bundle_dir is None:
+        return None
+    from aircast.dashboard.bundle import load_bundle  # noqa: PLC0415
+
+    return load_bundle(Path(bundle_dir), settings=settings, dcfg=dcfg, fcfg=fcfg, rcfg=rcfg)
+
+
+BUNDLE = _bundle(str(settings.bundle_dir) if settings.bundle_dir else None)
+SOURCE = str(settings.bundle_dir) if BUNDLE is not None else settings.db_url
+
+
 @st.cache_resource
-def _store() -> PredictionStore:
-    return PredictionStore(settings.db_url)
+def _store(source: str) -> PredictionStore:
+    return BUNDLE.store if BUNDLE is not None else PredictionStore(settings.db_url)
 
 
 @st.cache_resource(show_spinner="Loading real observations for the forecast form…")
-def _replayer() -> Any:
+def _replayer(source: str) -> Any:
     """Builds real requests from the dataset (same code as the production replay)."""
+    if BUNDLE is not None:
+        return BUNDLE.replayer(dcfg, fcfg, mcfg)
     from aircast.simulation.replay import Replayer  # noqa: PLC0415
 
-    return Replayer(dcfg, fcfg, mcfg, _store(), settings.api_url)
+    return Replayer(dcfg, fcfg, mcfg, _store(source), settings.api_url)
 
 
 @st.cache_data(ttl=30)
-def _runs() -> data.Result:
-    return data.experiment_runs(settings, rcfg)
+def _runs(source: str) -> data.Result:
+    return BUNDLE.experiment_runs() if BUNDLE is not None else data.experiment_runs(settings, rcfg)
+
+
+def _predict(payload: dict[str, Any]) -> data.Result:
+    return (
+        BUNDLE.predict(payload)
+        if BUNDLE is not None
+        else data.api_predict(settings.api_url, payload)
+    )
 
 
 def _fmt_pct(v: Any) -> str:
     return "—" if v is None or pd.isna(v) else f"{v:+.0%}"
 
 
-store = _store()
+store = _store(SOURCE)
 
 # ---------------------------------------------------------------- header + status
 st.title("AirCast · 24-hour PM2.5 forecasting for Beijing")
@@ -70,14 +97,29 @@ st.caption(
 )
 with st.sidebar:
     st.subheader("Backends")
-    st.code(f"API     {settings.api_url}\nMLflow  {settings.tracking_uri}\nDB      {settings.db_url}",
-            language=None)  # fmt: skip
+    if BUNDLE is not None:
+        man = BUNDLE.manifest
+        st.code(f"Mode    snapshot (hosted)\nModel   v{man['champion_version']} in-process\n"
+                f"Export  {man['exported_at'][:16]}\nCommit  {str(man.get('git_commit'))[:8]}",
+                language=None)  # fmt: skip
+    else:
+        st.code(f"API     {settings.api_url}\nMLflow  {settings.tracking_uri}\nDB      {settings.db_url}",
+                language=None)  # fmt: skip
     if st.button("Refresh data"):
         st.cache_data.clear()
         st.rerun()
 
-health = data.api_get(settings.api_url, "/health")
-info = data.api_get(settings.api_url, "/model-info") if health.ok else None
+if BUNDLE is not None:
+    health, info = BUNDLE.health(), BUNDLE.model_info()
+    st.info(
+        f"**Hosted snapshot.** This page runs the champion model (v{BUNDLE.manifest['champion_version']}) "
+        "inside the dashboard, using the same serving code as the API. Registry, monitoring and "
+        f"retraining data were exported on {BUNDLE.manifest['exported_at'][:10]} from the full "
+        "MLOps stack (API + MLflow + database), which runs locally or in Docker."
+    )
+else:
+    health = data.api_get(settings.api_url, "/health")
+    info = data.api_get(settings.api_url, "/model-info") if health.ok else None
 
 tab_overview, tab_forecast, tab_models, tab_monitor, tab_retrain = st.tabs(
     ["Overview", "Forecast", "Models & experiments", "Monitoring", "Retraining"]
@@ -88,6 +130,8 @@ with tab_overview:
     if health.ok:
         h = health.data
         label = {"ok": "✅ API healthy", "degraded": "⚠️ API degraded"}.get(h["status"], h["status"])
+        if BUNDLE is not None:
+            label = "✅ Model loaded in-process (hosted snapshot, no API)"
         st.success(f"{label} — serving model version {h['model_version']} "
                    f"(registry champion: {h['registry_champion_version']})")  # fmt: skip
         if h.get("detail"):
@@ -130,17 +174,19 @@ with tab_forecast:
     st.markdown(
         "Pick a station and a forecast issue time from the **replay year**. The form sends the "
         "real 28 hours of observations before that time plus the weather forecast for t+24 h "
-        "(observed weather + *synthetic* forecast noise, as in training) to the live API."
+        "(observed weather + *synthetic* forecast noise, as in training) to the model."
     )
     try:
-        replayer = _replayer()
+        replayer = _replayer(SOURCE)
     except Exception as exc:  # data files not available (e.g. a minimal container)
         st.warning(f"Real observations not available here ({exc}). Run `make data preprocess`.")
         replayer = None
     if replayer is not None:
         lo, hi = (pd.Timestamp(d) for d in dcfg.split.replay)
         c1, c2, c3 = st.columns(3)
-        station = c1.selectbox("Station", replayer.stations(), index=3)
+        stations = replayer.stations()
+        default = stations.index("Dongsi") if "Dongsi" in stations else 0
+        station = c1.selectbox("Station", stations, index=default)
         day = c2.date_input("Issue date", value=pd.Timestamp("2016-12-19").date(),
                             min_value=lo.date(), max_value=(hi - pd.Timedelta(days=1)).date())  # fmt: skip
         hour = c3.selectbox("Issue hour", list(range(24)), index=12)
@@ -165,7 +211,7 @@ with tab_forecast:
             with st.expander(f"Input observations ({len(obs)} hours, real data)"):
                 st.dataframe(obs, hide_index=True)
             if st.button("Forecast PM2.5 for t+24 h", type="primary"):
-                res = data.api_predict(settings.api_url, payload)
+                res = _predict(payload)
                 if not res.ok:
                     st.error(f"HTTP {res.status_code}: {res.error}")
                 else:
@@ -189,7 +235,9 @@ with tab_forecast:
 
 # ---------------------------------------------------------------- models & experiments
 with tab_models:
-    versions = data.registry_versions(settings, rcfg)
+    versions = (
+        BUNDLE.registry_versions() if BUNDLE is not None else data.registry_versions(settings, rcfg)
+    )
     st.subheader("Model registry")
     if not versions.ok:
         st.error(versions.error)
@@ -198,7 +246,7 @@ with tab_models:
     else:
         st.dataframe(versions.data, hide_index=True)
         st.caption("Only the version with alias **champion** is served by the API.")
-    runs = _runs()
+    runs = _runs(SOURCE)
     st.subheader("Experiment history (MLflow)")
     if not runs.ok:
         st.error(runs.error)
@@ -290,6 +338,9 @@ with tab_monitor:
             if st.toggle("Show report here (≈6 MB, slow)"):
                 components.html(path.read_text(), height=900, scrolling=True)
             st.caption(f"File: {path}")
+        elif BUNDLE is not None:
+            st.caption("Evidently HTML reports (~6 MB each) are not part of the hosted snapshot; "
+                       "the numbers above come from their JSON summaries.")  # fmt: skip
         else:
             st.warning(
                 f"{path.name} not found for {month} (regenerate with `make monitor MONTH={month}`)."
@@ -302,9 +353,21 @@ with tab_retrain:
         st.error(events.error)
     elif events.data.empty:
         st.info(
-            "No retraining runs recorded yet. The automated retraining pipeline (step I) has not "
-            "been implemented; once it runs, every attempt (trigger, candidate vs champion, "
-            "decision) appears here."
+            "No retraining runs recorded yet. Run `make retrain-check` to see the triggers, "
+            "`make retrain` to retrain when one fires, or `make simulate-retrain` for the replay "
+            "year. Every attempt (trigger, candidate vs champion, decision) appears here."
         )
     else:
-        st.dataframe(events.data, hide_index=True)
+        table = data.retraining_summary(events.data)
+        st.dataframe(table, hide_index=True)
+        st.caption(
+            "Triggers decide when to TRY retraining; gates decide whether a candidate may serve. "
+            "Candidate and champion are scored on the same recent window that neither trained on. "
+            "`kept_champion` = the candidate was registered as challenger but was not better."
+        )
+        promoted = table[table["decision"] == "promoted"]
+        if not promoted.empty:
+            st.success(
+                f"Last promotion: v{promoted.iloc[0]['candidate']} at {promoted.iloc[0]['as of']}. "
+                "Undo with `make rollback`."
+            )

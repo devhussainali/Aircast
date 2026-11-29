@@ -168,7 +168,7 @@ def monitoring_table(store: PredictionStore) -> Result:
             "forecasts": r["n_predictions"],
             "labelled": r["n_labelled"],
             "model MAE": model.get("mae"),
-            "persistence MAE": pers.get("mae"),
+            "persistence MAE": _round(pers.get("mae")),
             "skill": model.get("skill_vs_persistence"),
             "bias": model.get("bias"),
             "event recall": model.get("event_recall"),
@@ -189,6 +189,34 @@ def retraining_table(store: PredictionStore) -> Result:
         return Result(True, store.read_retraining_events())
     except Exception as exc:
         return Result(False, error=f"database unavailable: {exc}")
+
+
+def _round(v: Any) -> float | None:
+    return None if v is None else round(float(v), 2)
+
+
+def retraining_summary(events: pd.DataFrame) -> pd.DataFrame:
+    """One readable row per retraining attempt (newest first), from the raw event table."""
+    rows = []
+    for _, ev in events.iterrows():
+        d = json.loads(ev["details_json"] or "{}")
+        m = d.get("metrics") or {}
+        cand, champ, pers = (m.get(k) or {} for k in ("candidate", "champion", "persistence"))
+        failed = [g["name"] for g in d.get("gates", []) if not g.get("passed")]
+        rows.append({
+            "as of": d.get("as_of"),
+            "trigger": ev["trigger"],
+            "decision": ev["decision"],
+            "champion before": ev["champion_version_before"],
+            "candidate": ev["candidate_version"],
+            "eval window": " → ".join(d.get("eval_window") or []),
+            "candidate MAE": _round(cand.get("mae")),
+            "champion MAE": _round(champ.get("mae")),
+            "persistence MAE": _round(pers.get("mae")),
+            "failed gates": ", ".join(failed),
+            "reason": "; ".join(d.get("reasons") or []),
+        })  # fmt: skip
+    return pd.DataFrame(rows)
 
 
 def prediction_counts(store: PredictionStore) -> Result:

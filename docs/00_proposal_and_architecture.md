@@ -1,6 +1,6 @@
 # AirCast-MLOps — Project Proposal, Dataset Research & Architecture
 
-> Phases 0–2 deliverable · Status: **approved 2026-11-29**, with the amendments below made during implementation
+> Phases 0–2 deliverable · Status: **approved 2026-11-29**, with the amendments below made during implementation · **Steps A–L implemented** (see "Implementation status" at the end)
 > Prepared: 2026-11-29
 
 ---
@@ -16,6 +16,7 @@ These are changes made during step C, each prompted by evidence. They are listed
 | A3 | Added a **test-period acceptance gate**. A model that does not beat persistence by at least 10% on test is saved but marked `approved: false`. | Prevents deploying a model that only looked good on validation. |
 | A4 | Selection is now **constrained**. A candidate's event recall must be at least the persistence baseline's, and the lowest MAE wins among those that qualify. A raw-scale MAE-loss gradient-boosting candidate was added. | The lowest-MAE model, with a `log1p` target, biased forecasts low and missed smog episodes. This contradicted objective O2. |
 | A5 | **The weather forecast for t+24 is now a model input.** In training, evaluation and replay, observed weather at t+24 plus synthetic forecast error stands in for the forecast. | With observations only, no model beat persistence on the 2015–16 test winter. Approved by the project owner on 2026-11-29. |
+| A6 | **The performance retraining trigger uses the monitoring verdict** (skill vs persistence and event recall on the same rows) instead of "rolling MAE 20% worse than validation MAE". | Raw MAE follows the season: Aug 2016 was 17.5 and Dec 2016 was 63.6, both healthy (+40% and +38% skill). The raw-MAE rule would have fired every winter. Changed before any retraining result existed. See `docs/retraining.md`. |
 
 **Integrity note.** The test period was evaluated several times while A2–A5 were diagnosed, so it is no longer a perfectly untouched holdout. The **12-month replay period (Mar 2016–Feb 2017) has never been used for any decision**. It serves as the unbiased out-of-sample evaluation in the monitoring phase.
 
@@ -597,3 +598,14 @@ CI/CD (step K) comes after Docker and retraining so that the workflows test real
 3. **Docker runtime:** Docker Desktop or Colima.
 4. **GitHub:** do you have a repository for this project? It can be created later, before step K.
 5. **Permission to install tools:** `brew install uv` now, plus Docker at step G.
+
+---
+
+## Implementation status (2026-11-29)
+
+| Step | Status | Evidence |
+|---|---|---|
+| A–H, J, K | ✅ | `docs/experiments.md`, `model_registry.md`, `reproducibility.md`, `api.md`, `deployment.md`, `monitoring.md`, `dashboard.md`, `ci_cd.md` |
+| **I** — triggers, retraining pipeline, gates, rollback | ✅ | `src/aircast/retraining/`, `docs/retraining.md`. 24 tests (better candidate promoted, worse rejected, rollback restores). Real replay-year run: 4 schedule-triggered attempts, all correctly kept champion v2. |
+| **L** — test sweep, docs, README | ✅ | 182 tests passing plus 6 container tests, coverage 91%; `README.md`; this table |
+| Live data collection | Not built | Design: `docs/live_data.md` |

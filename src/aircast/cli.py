@@ -115,7 +115,16 @@ def _cmd_models(args: argparse.Namespace) -> int:
             raise SystemExit("--version is required for promote")
         registry.promote(args.version, rcfg, args.reason or "manual promotion")
     elif args.action == "rollback":
-        restored = registry.rollback(rcfg, args.reason or "manual rollback")
+        from aircast.retraining.pipeline import record_rollback
+        from aircast.serving.prediction_store import PredictionStore
+
+        settings = get_settings()
+        before = registry.get_version(rcfg, alias=rcfg.aliases.champion)
+        reason = args.reason or "manual rollback"
+        restored = registry.rollback(rcfg, reason)
+        record_rollback(PredictionStore(settings.db_url), restored,
+                        before.version if before else None, reason,
+                        settings.home / "reports" / "retraining")  # fmt: skip
         print(f"champion is now version {restored}")
     return 0
 
@@ -213,6 +222,134 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
         _replay(ctx, month, args.api_url)
         summary = _monitor(ctx, month, ctx["mcfg"].replay.source_tag)
         print(f"{month}: {summary['verdict']}  " + " | ".join(summary["alerts"]), flush=True)
+        if args.auto_retrain:
+            outcome = _run_retraining(ctx, _as_of(ctx, month), force=False)
+            if outcome is not None:
+                print(f"  retraining [{outcome.trigger}]: {outcome.decision} "
+                      f"({'; '.join(outcome.reasons)})", flush=True)  # fmt: skip
+                if outcome.decision == "promoted":
+                    _notify_api(args.api_url)
+    return 0
+
+
+def _as_of(ctx: dict[str, Any], value: str | None) -> Any:
+    """Data time to retrain at: given explicitly (YYYY-MM, YYYY-MM-DD or a timestamp), or
+    the newest measured PM2.5 that has arrived in the operational database."""
+    import pandas as pd
+
+    if value:
+        if len(value) == 7:  # a month: its last hour
+            return pd.Timestamp(f"{value}-01") + pd.offsets.MonthEnd(1) + pd.Timedelta(hours=23)
+        ts = pd.Timestamp(value)
+        return ts + pd.Timedelta(hours=23) if len(value) == 10 else ts
+    truth = ctx["store"].read_ground_truth()
+    truth = truth[truth["pm25"].notna()]
+    if truth.empty:
+        raise SystemExit("no ground truth in the database yet; pass --as-of or run a replay")
+    return pd.Timestamp(truth["timestamp"].max())
+
+
+def _check_triggers(ctx: dict[str, Any], as_of: Any) -> Any:
+    from aircast.models import registry
+    from aircast.retraining.triggers import evaluate_triggers
+
+    registry.configure(ctx["settings"])
+    champion = registry.get_version(ctx["rcfg"], alias=ctx["rcfg"].aliases.champion)
+    if champion is None:
+        raise SystemExit("no champion model; run `aircast train` first")
+    store = ctx["store"]
+    return evaluate_triggers(
+        as_of=as_of, champion_version=champion.version, champion_metadata=champion.metadata,
+        monitoring_runs=store.read_monitoring_runs(), ground_truth=store.read_ground_truth(),
+        retraining_events=store.read_retraining_events(), cfg=ctx["mcfg"].retraining,
+    )  # fmt: skip
+
+
+def _run_retraining(ctx: dict[str, Any], as_of: Any, force: bool) -> Any:
+    """Check triggers and, if one fires (or ``force``), run the retraining pipeline."""
+    import pandas as pd
+
+    from aircast.config import load_model_config
+    from aircast.data.ingest import load_raw
+    from aircast.retraining.pipeline import retrain
+    from aircast.retraining.triggers import MANUAL
+
+    trig = _check_triggers(ctx, as_of)
+    if force and MANUAL not in trig.fired:
+        trig.fired.insert(0, MANUAL)
+        trig.reasons.insert(0, "manual request (--force)")
+    if not trig.should_retrain:
+        log.info("no retraining trigger fired as of %s: %s", as_of, trig.checks)
+        return None
+    if "clean" not in ctx:
+        ctx["clean"] = pd.read_parquet(ctx["dcfg"].paths.interim_dir / "clean.parquet")
+    if "raw" not in ctx:
+        ctx["raw"] = load_raw(ctx["dcfg"])
+    return retrain(
+        as_of=as_of, trigger=trig, clean=ctx["clean"], raw=ctx["raw"], dcfg=ctx["dcfg"],
+        fcfg=ctx["fcfg"], model_cfg=load_model_config(), mon_cfg=ctx["mcfg"], rcfg=ctx["rcfg"],
+        settings=ctx["settings"], store=ctx["store"],
+        report_dir=ctx["settings"].home / "reports" / "retraining",
+    )  # fmt: skip
+
+
+def _notify_api(api_url: str) -> None:
+    """Ask the API to load the new champion now (needs AIRCAST_ADMIN_TOKEN). Without a token
+    the API still switches by itself within AIRCAST_MODEL_REFRESH_SECONDS."""
+    import httpx
+
+    token = get_settings().admin_token
+    if token is None:
+        log.info("no admin token: the API picks up the new champion on its next refresh")
+        return
+    try:
+        r = httpx.post(
+            f"{api_url.rstrip('/')}/admin/reload",
+            headers={"X-Admin-Token": token.get_secret_value()},
+            timeout=120,
+        )
+        log.info("API reload: %s %s", r.status_code, r.text[:200])
+    except httpx.HTTPError as exc:
+        log.warning("API reload request failed (%s); it will refresh on its own", exc)
+
+
+def _cmd_retrain_check(args: argparse.Namespace) -> int:
+    import json
+
+    ctx = _monitoring_context()
+    print(json.dumps(_check_triggers(ctx, _as_of(ctx, args.as_of)).to_dict(), indent=2,
+                     default=str))  # fmt: skip
+    return 0
+
+
+def _cmd_retrain(args: argparse.Namespace) -> int:
+    import json
+
+    ctx = _monitoring_context()
+    outcome = _run_retraining(ctx, _as_of(ctx, args.as_of), args.force)
+    if outcome is None:
+        print("no retraining trigger fired (use --force to retrain anyway)")
+        return 0
+    print(json.dumps({k: outcome.to_dict()[k] for k in
+                      ("decision", "as_of", "trigger", "champion_version_before",
+                       "candidate_version", "eval_window", "reasons")}, indent=2))  # fmt: skip
+    if outcome.decision == "promoted" and args.api_url:
+        _notify_api(args.api_url)
+    return 2 if outcome.decision == "failed" else 0
+
+
+def _cmd_export_bundle(args: argparse.Namespace) -> int:
+    """Snapshot the live backends into a bundle for the hosted (Streamlit Cloud) dashboard."""
+    import json
+
+    from aircast.dashboard.bundle import export_bundle
+
+    ctx = _monitoring_context()
+    manifest = export_bundle(
+        args.out, settings=ctx["settings"], dcfg=ctx["dcfg"], fcfg=ctx["fcfg"],
+        mcfg=ctx["mcfg"], rcfg=ctx["rcfg"],
+    )  # fmt: skip
+    print(json.dumps(manifest, indent=2))
     return 0
 
 
@@ -262,10 +399,13 @@ COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
         "Replay and monitor several months (default: the whole replay year)",
         _cmd_simulate,
     ),
+    "retrain-check": ("Evaluate the retraining triggers (no training)", _cmd_retrain_check),
+    "retrain": ("Retrain if a trigger fires: gates, register, promote or reject", _cmd_retrain),
+    "export-bundle": ("Snapshot model + history for the hosted dashboard", _cmd_export_bundle),
 }
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser() -> argparse.ArgumentParser:  # noqa: PLR0912 (one flat block per command)
     parser = argparse.ArgumentParser(prog="aircast", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (help_text, _) in COMMANDS.items():
@@ -288,6 +428,27 @@ def build_parser() -> argparse.ArgumentParser:
             p.add_argument("--source", default="replay", help="prediction source tag filter")
         if name == "simulate":
             p.add_argument("--months", nargs="+", default=None, help="default: all replay months")
+            p.add_argument(
+                "--auto-retrain",
+                action="store_true",
+                help="after each month, check triggers and retrain if one fires",
+            )
+        if name in ("retrain", "retrain-check"):
+            p.add_argument(
+                "--as-of",
+                default=None,
+                help="data time (YYYY-MM, YYYY-MM-DD or timestamp); default: newest "
+                "measured PM2.5 in the database",
+            )
+        if name == "retrain":
+            p.add_argument("--force", action="store_true", help="retrain even if no trigger fires")
+            p.add_argument(
+                "--api-url",
+                default=None,
+                help="after a promotion, ask this API to reload (needs admin token)",
+            )
+        if name == "export-bundle":
+            p.add_argument("--out", type=Path, default=Path("deploy/streamlit/bundle"))
         if name == "serve":
             p.add_argument("--host", default="127.0.0.1")
             p.add_argument("--port", type=int, default=8000)

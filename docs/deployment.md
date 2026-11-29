@@ -50,6 +50,7 @@ curl -s http://127.0.0.1:8000/health
 curl -s -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' \
      -d @examples/predict_request.json
 open http://127.0.0.1:5000  # MLflow UI
+make docker-retrain AS_OF=2016-05 FORCE=1   # retraining pipeline inside Docker (needs docker-train first)
 make docker-down    # stop; volumes (models, logs) are kept
 ```
 
@@ -87,7 +88,39 @@ Compose reads an optional, git-ignored `.env`. To create one, copy `.env.example
 - **Model files:** the registry must only ever contain models produced by this pipeline. Tree models are allow-listed for skops loading, as explained in `docs/model_registry.md`.
 - **SQLite:** adequate for one API container. For several replicas, set `AIRCAST_DATABASE_URL` to Postgres; the code is database-agnostic through SQLAlchemy.
 
-## Optional cloud deployment (not done)
+## Streamlit Community Cloud (dashboard only)
+
+Streamlit Cloud runs a single Streamlit process from the GitHub repository. It has no API, no MLflow server and no database, and the data, `mlflow.db` and `aircast.db` files are not in git. So the hosted dashboard runs in **bundle mode**:
+
+| Part | Where it comes from in the hosted app |
+|---|---|
+| Forecasts | The registry champion, **run in-process through the same `ModelService` as the API**: same cleaning, features, validation and model. Tested to give the same number as the API path (`tests/dashboard/test_bundle.py`). |
+| Registry, experiment history | `deploy/streamlit/bundle/registry_versions.json`, `experiment_runs.parquet` |
+| Monitoring, retraining history, forecast counts | `deploy/streamlit/bundle/snapshot.db` |
+| Forecast form inputs | Real replay-year observations, forecast proxy and measured truth (`replay_*.parquet`) |
+
+The page says it is a snapshot and shows its export date and commit. Evidently HTML reports (about 6 MB each) are left out; their numbers are shown from the JSON summaries. The bundle is about 16 MB.
+
+### Deploy
+
+1. Refresh the snapshot whenever the champion or the history changes, then commit it:
+   ```bash
+   make streamlit-bundle        # → deploy/streamlit/bundle (champion, registry, history, replay data)
+   make dashboard-cloud         # optional: run it exactly as the cloud will (no API needed)
+   git add deploy/streamlit && git commit -m "Refresh Streamlit bundle" && git push
+   ```
+2. Go to <https://share.streamlit.io>, sign in with GitHub and choose **Create app → Deploy a public app from GitHub**:
+   - **Repository:** `devhussainali/Aircast`; **Branch:** `main`
+   - **Main file path:** `deploy/streamlit/streamlit_app.py`
+   - **Advanced settings → Python version: 3.12**. No secrets are needed.
+3. Click **Deploy**. The first build installs `deploy/streamlit/requirements.txt` and takes a few minutes. Streamlit Cloud reads the dependency file next to the entrypoint before the repo root, so the root `uv.lock` is not used.
+4. Later pushes to `main` redeploy automatically.
+
+**Why `requirements.txt` is pinned:** it is generated from `uv.lock` (`uv export --no-dev --extra dashboard`), so the cloud uses exactly the scikit-learn, MLflow and skops versions the model was trained and serialised with.
+
+**Verified locally (2026-11-29):** a fresh Python 3.12 environment was built from `deploy/streamlit/requirements.txt` only. The app then ran from a git-only copy of the repo (no `data/`, MLflow or database). All five tabs rendered, and the in-process forecast matched the local API (Dongsi 2016-12-19 12:00 → 109 µg/m³).
+
+## Optional cloud deployment of the full stack (not done)
 
 The image is cloud-ready: it is stateless apart from the volumes, and configured only through environment variables. Possible free or low-cost targets are Render, Fly.io, Railway, or Hugging Face Spaces for the dashboard. Each needs:
 
@@ -111,6 +144,7 @@ All checks ran on 2026-11-29 with Docker Desktop 29.9.3 and Compose v5.7.1 on Ap
 | `POST /predict` (real data, Dongsi 2016-12-19 12:00) | `200`, forecast **121.130519**, identical to the local (non-Docker) API. Logged to the container's SQLite with `request_id=docker-smoke-1`. |
 | Invalid request (10 h of history) | `422` "need at least 28 hours of observations…" |
 | Provenance (`/model-info`) | `git_commit=f736a18`, `git_dirty=False`, `data_sha256=b04da438…`, `validation_status=approved` |
+| `make docker-retrain AS_OF=2016-05 FORCE=1` (2026-11-29) | Ran the retraining pipeline in the `retrainer` container against the Docker MLflow: all gates evaluated, v2 registered as challenger, champion v1 kept (about 19 s) |
 | `make docker-down` then `make docker-up` | Healthy again within about 8 s; champion v1 and the prediction log persisted in the volumes |
 
 **Bug found by the container tests and fixed.** Run *without* Compose, the API crashed with "unable to open database file". The default database path pointed into `/app`, which the unprivileged user cannot write to. The image now defaults to `/app/state/aircast.db`.

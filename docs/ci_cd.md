@@ -6,6 +6,7 @@
 |---|---|---|
 | `.github/workflows/ci.yml` | Every push to `main`, every pull request, manual | Quality → tests → Docker → **publish** |
 | `.github/workflows/data-source-check.yml` | Weekly (Monday 06:00 UTC), manual | Re-downloads the UCI dataset, verifies the pinned SHA-256 and runs full-dataset validation |
+| `.github/workflows/retrain.yml` | Weekly (Monday 07:00 UTC), manual (input `as_of`) | **Retraining rehearsal** on the full real dataset: ingest → train a champion → `aircast retrain` through every gate → uploads the JSON decision report. Runners keep no registry, so this tests the pipeline; it does not replace the production champion. |
 | `.github/dependabot.yml` | Weekly | Opens pull requests to bump pinned action versions; each one runs full CI |
 
 ## `ci.yml`: the release only happens if every check passes
@@ -19,7 +20,7 @@ tests ────┘
 | Job | Steps | Fails when… |
 |---|---|---|
 | **quality** | `uv sync --locked`; `ruff check`; `ruff format --check`; `mypy` (strict) | lint or format errors, type errors, or `uv.lock` out of date |
-| **tests** | Separate named steps: **unit**, **data validation**, **model training and evaluation**, **integration** (CLI pipeline, MLflow registry lifecycle, API including the training/serving-skew test, monitoring end-to-end, dashboard). Then the coverage report. | any test fails, or coverage is **below 85%** |
+| **tests** | Separate named steps: **unit**, **data validation**, **model training and evaluation**, **retraining** (triggers, gates, promote / reject / rollback), **integration** (CLI pipeline, MLflow registry lifecycle, API including the training/serving-skew test, monitoring end-to-end, dashboard). Then the coverage report. | any test fails, or coverage is **below 85%** |
 | **docker** (needs quality and tests) | Build the image (with a build cache); container tests (non-root user, health check, no secrets, data or tests baked in, provenance, **fail-closed 503 without a model**); `docker compose config` | the build fails, a container test fails, or the compose file is invalid |
 | **publish** (needs **all** of the above; runs **only** on a push to `main`) | Log in to GHCR with the built-in `GITHUB_TOKEN`; push `ghcr.io/<owner>/aircast:sha-<commit>` and `:latest` | — |
 

@@ -45,6 +45,9 @@ class Settings(BaseSettings):
     model_refresh_seconds: int = 60
     # Where the dashboard finds the prediction API.
     api_url: str = "http://127.0.0.1:8000"
+    # Dashboard "bundle mode" (Streamlit Cloud): read a committed snapshot and run the champion
+    # in-process instead of calling the API / MLflow / database. Unset = live backends.
+    bundle_dir: Path | None = None
     log_level: str = "INFO"
     log_format: str = "text"  # "text" for humans, "json" for containers/log shippers
 
@@ -311,11 +314,33 @@ class PerformanceConfig(_Strict):
     min_event_recall_vs_persistence: float = Field(ge=0)
 
 
+class RetrainTriggerConfig(_Strict):
+    performance_verdicts: list[str]
+    drift_verdicts: list[str]
+    drift_min_new_labelled_days: int = Field(ge=0)
+    schedule_days: int = Field(ge=1)
+
+
+class RetrainGateConfig(_Strict):
+    min_skill_vs_persistence: float
+    min_event_recall_vs_persistence: float = Field(ge=0)
+    min_eval_rows: int = Field(ge=1)
+    golden_rows: int = Field(ge=1)
+    golden_rtol: float = Field(gt=0)
+
+
+class RetrainingConfig(_Strict):
+    triggers: RetrainTriggerConfig
+    eval_days: int = Field(ge=1)
+    gates: RetrainGateConfig
+
+
 class MonitoringConfig(_Strict):
     replay: ReplayConfig
     reference: ReferenceConfig
     drift: DriftConfig
     performance: PerformanceConfig
+    retraining: RetrainingConfig
 
 
 def load_monitoring_config(

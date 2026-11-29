@@ -66,6 +66,8 @@ jobs:
         run: uv run pytest tests/data --cov=aircast --cov-append --cov-report= -q
       - name: Model training & evaluation tests
         run: uv run pytest tests/model --cov=aircast --cov-append --cov-report= -q
+      - name: Retraining tests (triggers, gates, promote / reject / rollback)
+        run: uv run pytest tests/retraining --cov=aircast --cov-append --cov-report= -q
       - name: Integration tests (CLI pipeline, MLflow registry, API, monitoring, dashboard)
         run: >-
           uv run pytest tests/integration tests/api tests/monitoring tests/dashboard

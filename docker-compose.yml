@@ -2,6 +2,7 @@
 #
 #   make docker-up        # build image, start mlflow + api
 #   make docker-train     # one-off: train inside Docker, register + promote in Docker MLflow
+#   make docker-retrain   # one-off: check triggers and retrain (gates) against the Docker registry
 #   make docker-down      # stop (volumes, i.e. models and logs, are kept)
 #
 # Ports are bound to 127.0.0.1 only: nothing is exposed to your network.
@@ -104,6 +105,28 @@ services:
       - trainer-reports:/app/reports
       # The DVC-versioned source zip, read-only. Ingestion still verifies its SHA-256.
       - ./data/raw/beijing_multi_site_air_quality.zip:/app/data/raw/beijing_multi_site_air_quality.zip:ro
+    healthcheck:
+      disable: true
+
+  retrainer:
+    <<: *aircast-image
+    profiles: ["train"]   # `docker compose run --rm retrainer [aircast retrain --as-of 2016-05]`
+    depends_on:
+      mlflow:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIRCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
+      AIRCAST_DATABASE_URL: sqlite:////app/state/aircast.db
+    # Needs the data prepared by `make docker-train` (trainer-data volume) and the API's
+    # database (ground truth + monitoring history drive the triggers).
+    command: ["aircast", "retrain", "--api-url", "http://api:8000"]
+    volumes:
+      - trainer-data:/app/data
+      - trainer-reports:/app/reports
+      - api-state:/app/state
     healthcheck:
       disable: true
 

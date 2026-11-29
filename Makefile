@@ -7,8 +7,9 @@ RUN := $(UV) run
 export PYTHONPATH := src
 
 .PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve \
-	docker-build docker-up docker-train docker-ps docker-logs docker-down \
-	calibrate-drift replay monitor simulate dashboard screenshots
+	docker-build docker-up docker-train docker-retrain docker-ps docker-logs docker-down \
+	calibrate-drift replay monitor simulate dashboard screenshots \
+	retrain-check retrain retrain-force simulate-retrain test-docker streamlit-bundle dashboard-cloud
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -80,6 +81,12 @@ serve: ## Run the prediction API at http://127.0.0.1:8000 (docs at /docs)
 dashboard: ## Streamlit dashboard at http://127.0.0.1:8501 (set AIRCAST_API_URL if not :8000)
 	$(RUN) aircast dashboard
 
+streamlit-bundle: ## Export the snapshot the Streamlit Cloud dashboard reads (deploy/streamlit/bundle)
+	$(RUN) aircast export-bundle --out deploy/streamlit/bundle
+
+dashboard-cloud: ## Run the dashboard exactly as Streamlit Cloud does (bundle mode, no API needed)
+	$(RUN) streamlit run deploy/streamlit/streamlit_app.py --server.headless true
+
 screenshots: ## Capture dashboard screenshots into docs/screenshots (dashboard must be running)
 	$(RUN) python scripts/capture_screenshots.py
 
@@ -98,6 +105,23 @@ monitor: ## Monitoring report for one month: make monitor MONTH=2016-03
 simulate: ## Replay + monitor the whole replay year (API must be running at API_URL)
 	$(RUN) aircast simulate --api-url $(API_URL)
 
+# ---------------------------------------------------------------- Retraining
+# AS_OF: data time (YYYY-MM, YYYY-MM-DD or timestamp). Empty = newest measured PM2.5 in the DB.
+AS_OF ?=
+AS_OF_ARG := $(if $(AS_OF),--as-of $(AS_OF),)
+
+retrain-check: ## Evaluate retraining triggers only: make retrain-check [AS_OF=2016-05]
+	$(RUN) aircast retrain-check $(AS_OF_ARG)
+
+retrain: ## Retrain if a trigger fires (gates -> register -> promote/reject): make retrain [AS_OF=2016-05]
+	$(RUN) aircast retrain $(AS_OF_ARG) --api-url $(API_URL)
+
+retrain-force: ## Retrain now even if no trigger fires: make retrain-force [AS_OF=2016-05]
+	$(RUN) aircast retrain $(AS_OF_ARG) --force --api-url $(API_URL)
+
+simulate-retrain: ## Replay + monitor + automatic retraining for the replay year (API must run)
+	$(RUN) aircast simulate --auto-retrain --api-url $(API_URL)
+
 # ---------------------------------------------------------------- Docker
 # Record the git commit (and whether code/config had uncommitted changes) inside the image.
 GIT_COMMIT := $(shell git rev-parse HEAD 2>/dev/null || echo unknown)
@@ -112,6 +136,9 @@ docker-up: ## Start MLflow + API + dashboard in Docker (:8000 API, :5000 MLflow,
 
 docker-train: ## Train inside Docker; registers/promotes in the Docker MLflow
 	docker compose run --rm trainer
+
+docker-retrain: ## Check triggers + retrain inside Docker: make docker-retrain [AS_OF=2016-05] [FORCE=1]
+	docker compose run --rm retrainer aircast retrain $(AS_OF_ARG) $(if $(FORCE),--force,) --api-url http://api:8000
 
 docker-ps: ## Show container status and health
 	docker compose ps

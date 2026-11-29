@@ -1,0 +1,62 @@
+[
+  {
+    "version": 1,
+    "aliases": "previous_champion",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "37.0024",
+    "test_skill": "0.3995",
+    "trained_at": "2026-11-29T10:43:29.377808+00:00",
+    "rolled_back": false
+  },
+  {
+    "version": 2,
+    "aliases": "champion",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "37.0024",
+    "test_skill": "0.3995",
+    "trained_at": "2026-11-29T10:54:29.217242+00:00",
+    "rolled_back": false
+  },
+  {
+    "version": 3,
+    "aliases": "",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "22.7238",
+    "test_skill": "0.3841",
+    "trained_at": "2026-11-29T18:19:44.296927+00:00",
+    "rolled_back": false
+  },
+  {
+    "version": 4,
+    "aliases": "",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "17.3647",
+    "test_skill": "0.4079",
+    "trained_at": "2026-11-29T18:20:22.213656+00:00",
+    "rolled_back": false
+  },
+  {
+    "version": 5,
+    "aliases": "",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "35.2733",
+    "test_skill": "0.5037",
+    "trained_at": "2026-11-29T18:20:50.631529+00:00",
+    "rolled_back": false
+  },
+  {
+    "version": 6,
+    "aliases": "challenger",
+    "status": "approved",
+    "model": "hist_gb",
+    "test_mae": "32.5486",
+    "test_skill": "0.5294",
+    "trained_at": "2026-11-29T18:21:21.047296+00:00",
+    "rolled_back": false
+  }
+]

@@ -68,6 +68,26 @@ def test_monitoring_table_parses_stored_runs(tmp_path: Path) -> None:
     assert data.retraining_table(store).data.empty
 
 
+def test_retraining_summary_is_readable(tmp_path: Path) -> None:
+    store = PredictionStore(f"sqlite:///{tmp_path / 'r.db'}")
+    details = {
+        "as_of": "2016-05-31 23:00:00", "eval_window": ["2016-05-02", "2016-05-31"],
+        "reasons": ["v3 stays challenger"],
+        "gates": [{"name": "data", "passed": True}, {"name": "relative", "passed": False}],
+        "metrics": {"candidate": {"mae": 22.7}, "champion": {"mae": 22.5},
+                    "persistence": {"mae": 36.9}},
+    }  # fmt: skip
+    store.save_retraining_event(
+        {"started_at": pd.Timestamp("2026-11-29").to_pydatetime(), "trigger": "schedule",
+         "champion_version_before": "2", "candidate_version": "3",
+         "decision": "kept_champion"},
+        details,
+    )  # fmt: skip
+    row = data.retraining_summary(data.retraining_table(store).data).iloc[0]
+    assert row["decision"] == "kept_champion" and row["failed gates"] == "relative"
+    assert row["candidate MAE"] == 22.7 and row["eval window"] == "2016-05-02 → 2016-05-31"
+
+
 def test_charts_build_with_both_themes() -> None:
     df = pd.DataFrame({"month": ["2016-03", "2016-04"], "model MAE": [30.0, 25.0],
                        "persistence MAE": [50.0, 45.0], "skill": [0.4, 0.44]})  # fmt: skip

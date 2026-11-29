@@ -45,3 +45,33 @@ performance:
   min_skill_vs_persistence: 0.10    # same bar as the training quality gate
   # Event recall must stay >= this fraction of persistence's recall on the same rows.
   min_event_recall_vs_persistence: 0.9
+
+# ---------------------------------------------------------------- retraining (step I)
+# Triggers decide WHEN to try retraining. Gates decide whether the result may SERVE.
+# Firing a trigger never promotes anything by itself.
+retraining:
+  triggers:
+    # Performance: the latest monitoring verdict for the CURRENT champion shows real degradation
+    # (skill vs persistence or event recall below the monitoring bar, measured on real labels).
+    # This replaces the proposal's "rolling MAE 20% worse than validation MAE" rule: raw MAE
+    # swings with the season (Dec 2016: 63.6 vs. 17.5 in Aug, both +38-40% skill), so it would
+    # fire every winter on a healthy model. Skill vs. persistence on the same rows does not.
+    performance_verdicts: [DEGRADED_WITH_DRIFT, DEGRADED_NO_DRIFT]
+    # Drift plus evidence: calibrated drift alert AND at least this many days of new labelled
+    # data, so a candidate has something new to learn from.
+    drift_verdicts: [DRIFT_ONLY, DEGRADED_WITH_DRIFT]
+    drift_min_new_labelled_days: 14
+    # Freshness: days (of data time) since the champion's data cutoff or the last attempt.
+    schedule_days: 90
+  # The most recent labelled days are held out: candidate and champion are both scored on this
+  # SAME window, which neither was trained on. Training uses an expanding window before it.
+  eval_days: 30
+  gates:
+    # Absolute gate (same bar as training and monitoring).
+    min_skill_vs_persistence: 0.10
+    min_event_recall_vs_persistence: 0.9
+    min_eval_rows: 200
+    # Serving gate: the registered model, loaded the way the API loads it, must reproduce the
+    # in-memory candidate's predictions on these "golden" rows.
+    golden_rows: 200
+    golden_rtol: 1.0e-6

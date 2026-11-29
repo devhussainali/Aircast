@@ -1,0 +1,55 @@
+# Retraining rehearsal on the FULL real dataset (weekly + manual).
+#
+# GitHub runners have no persistent registry or prediction database, so this workflow cannot
+# retrain the *production* champion. Instead it proves, end to end on real data, that the
+# retraining pipeline still works with the current code: a fresh champion is trained, then
+# `aircast retrain` runs the triggers -> data gate -> candidate -> absolute / serving / relative
+# gates -> decision, exactly as `make retrain` does where the registry lives.
+# The retraining report (JSON) is uploaded as an artifact.
+
+name: Retraining rehearsal
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # Mondays 07:00 UTC (after the data-source check)
+  workflow_dispatch:
+    inputs:
+      as_of:
+        description: "Data time to retrain at (YYYY-MM inside the replay year)"
+        default: "2016-05"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      AS_OF: ${{ github.event.inputs.as_of || '2016-05' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --locked --all-extras
+      - name: Ingest (download + checksum), validate, preprocess
+        run: |
+          uv run aircast ingest
+          uv run aircast validate
+          uv run aircast preprocess
+      - name: Train a champion (HistGradientBoosting only, to keep the run short)
+        run: uv run aircast train --models hist_gb
+      - name: Triggers (informational; no monitoring history on a fresh runner)
+        run: uv run aircast retrain-check --as-of "$AS_OF"
+      - name: Retrain with all gates
+        run: uv run aircast retrain --as-of "$AS_OF" --force
+      - name: Registry state after the decision
+        run: uv run aircast models list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: retraining-report
+          path: reports/retraining/

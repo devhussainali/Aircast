@@ -48,10 +48,15 @@ make rollback REASON="why"                  # champion ← previous_champion
 make mlflow-ui                              # browse runs at http://127.0.0.1:5000
 ```
 
-## Current state (2026-11-29)
+## Current state (2026-11-29, after the step I retraining run)
 
-| Version | Alias | Model | Test MAE | Skill vs. persistence | Notes |
+| Version | Alias | Model | Eval MAE (its window) | Skill vs. persistence | Notes |
 |---|---|---|---|---|---|
-| 1 | champion | HistGradientBoosting (log1p) | 37.00 | +39.9% | `git_dirty=True`: trained before the step D code was committed |
+| 1 | previous_champion | HistGradientBoosting (log1p) | 37.00 (test) | +39.9% | `git_dirty=True`: trained before the step D code was committed |
+| 2 | **champion** | HistGradientBoosting (log1p) | 37.00 (test) | +39.9% | Rebuilt by `dvc repro` at commit `bce9c52` (`git_dirty=False`); identical metrics to v1 |
+| 3–5 | — | HistGB, retrained | 22.7 / 17.4 / 35.3 | +38% to +50% | Schedule retraining 2016-05/08/11: **not better than v2 on the same window** |
+| 6 | challenger | HistGB, retrained | 32.5 (2017-01-30 → 02-28) | +53% | 3.2% lower MAE but lost event recall (0.70 → 0.65): **kept as challenger** |
+
+Retrained versions record `retrained_from`, `data_cutoff`, `trigger` and the champion's metrics on the same window in their `metadata.json`. See `docs/retraining.md`.
 
 The experiment also contains one run marked **FAILED**. It was the first attempt, which crashed while saving the model because of the skops trust list. MLflow keeps failed runs on purpose, as part of the audit trail.

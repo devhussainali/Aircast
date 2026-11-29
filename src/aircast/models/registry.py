@@ -119,6 +119,9 @@ def log_training_run(
     rcfg: RegistryConfig,
     settings: Settings,
     extra_artifacts: list[Path] | None = None,
+    *,
+    run_name: str | None = None,
+    extra_tags: dict[str, str] | None = None,
 ) -> tuple[str, str]:
     """Log one training execution: a parent run plus one nested run per candidate model.
 
@@ -134,9 +137,10 @@ def log_training_run(
         "git_dirty": str(meta.get("git_dirty")),
         "data_sha256": str(meta.get("data_sha256")),
         "feature_schema_hash": feature_schema_hash(meta["feature_columns"]),
+        **(extra_tags or {}),
     }
     with mlflow.start_run(
-        experiment_id=exp_id, run_name=f"train-{result.selected}", tags=tags
+        experiment_id=exp_id, run_name=run_name or f"train-{result.selected}", tags=tags
     ) as run:
         for exp in result.experiments:
             with mlflow.start_run(experiment_id=exp_id, run_name=exp.name, nested=True):
@@ -331,6 +335,22 @@ def rollback(rcfg: RegistryConfig, reason: str = "manual rollback") -> str:
     log.warning("rolled back: champion is now version %s (was %s)", previous.version,
                 current.version if current else None)  # fmt: skip
     return previous.version
+
+
+def reject_version(version: str, rcfg: RegistryConfig, reason: str) -> None:
+    """Withdraw approval from a registered version (it can then never be loaded or promoted)."""
+    client = MlflowClient()
+    name = rcfg.registered_model_name
+    info = get_version(rcfg, version=version)
+    if info is None:
+        raise ModelRegistryError(f"version {version} does not exist")
+    if rcfg.aliases.champion in info.aliases:
+        raise ModelRegistryError(f"version {version} is champion; roll back before rejecting")
+    for alias in info.aliases:
+        client.delete_registered_model_alias(name, alias)
+    client.set_model_version_tag(name, version, "validation_status", "rejected")
+    client.set_model_version_tag(name, version, "rejection_reason", reason)
+    log.warning("version %s rejected: %s", version, reason)
 
 
 def load_model(

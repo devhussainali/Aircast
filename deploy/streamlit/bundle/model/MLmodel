@@ -1,0 +1,78 @@
+artifact_path: file:///Users/macbook/Developer/Client/MLOps/mlartifacts/models/m-f936ad71b9854ea48689d20db2370fa2/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.16
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - aircast.models.pipelines.expm1_clip
+    - numpy.dtype
+    - sklearn.ensemble._hist_gradient_boosting.predictor.TreePredictor
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-f936ad71b9854ea48689d20db2370fa2
+model_size_bytes: 2519533
+model_uuid: m-f936ad71b9854ea48689d20db2370fa2
+prompts: null
+run_id: 3976915488704a80b6e5e3f992da0e7e
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "string", "name": "station", "required": true}, {"type": "double",
+    "name": "pm25_lag_0", "required": true}, {"type": "double", "name": "pm25_lag_1",
+    "required": true}, {"type": "double", "name": "pm25_lag_2", "required": true},
+    {"type": "double", "name": "pm25_lag_3", "required": true}, {"type": "double",
+    "name": "pm25_lag_6", "required": true}, {"type": "double", "name": "pm25_lag_12",
+    "required": false}, {"type": "double", "name": "pm25_lag_24", "required": false},
+    {"type": "double", "name": "pm25_roll_mean_6", "required": true}, {"type": "double",
+    "name": "pm25_roll_mean_12", "required": true}, {"type": "double", "name": "pm25_roll_mean_24",
+    "required": true}, {"type": "double", "name": "pm25_roll_std_24", "required":
+    true}, {"type": "double", "name": "pm25_roll_max_24", "required": true}, {"type":
+    "double", "name": "pm25_diff_24", "required": false}, {"type": "double", "name":
+    "pm25_pm10_ratio", "required": true}, {"type": "double", "name": "PM10", "required":
+    true}, {"type": "double", "name": "SO2", "required": true}, {"type": "double",
+    "name": "NO2", "required": true}, {"type": "double", "name": "CO", "required":
+    true}, {"type": "double", "name": "O3", "required": true}, {"type": "double",
+    "name": "TEMP", "required": true}, {"type": "double", "name": "PRES", "required":
+    true}, {"type": "double", "name": "DEWP", "required": true}, {"type": "double",
+    "name": "RAIN", "required": true}, {"type": "double", "name": "WSPM", "required":
+    true}, {"type": "double", "name": "co_diff_24", "required": false}, {"type": "double",
+    "name": "pres_diff_24", "required": false}, {"type": "double", "name": "temp_diff_24",
+    "required": false}, {"type": "double", "name": "dewp_spread", "required": true},
+    {"type": "double", "name": "rain_sum_24", "required": true}, {"type": "double",
+    "name": "wd_sin", "required": true}, {"type": "double", "name": "wd_cos", "required":
+    true}, {"type": "double", "name": "wind_u", "required": true}, {"type": "double",
+    "name": "wind_v", "required": true}, {"type": "double", "name": "wind_u_mean_6",
+    "required": true}, {"type": "double", "name": "wind_v_mean_6", "required": true},
+    {"type": "integer", "name": "hour", "required": true}, {"type": "integer", "name":
+    "month", "required": true}, {"type": "integer", "name": "dayofweek", "required":
+    true}, {"type": "double", "name": "hour_sin", "required": true}, {"type": "double",
+    "name": "hour_cos", "required": true}, {"type": "double", "name": "month_sin",
+    "required": true}, {"type": "double", "name": "month_cos", "required": true},
+    {"type": "double", "name": "dow_sin", "required": true}, {"type": "double", "name":
+    "dow_cos", "required": true}, {"type": "integer", "name": "heating_season", "required":
+    true}, {"type": "double", "name": "fc_TEMP", "required": true}, {"type": "double",
+    "name": "fc_DEWP", "required": true}, {"type": "double", "name": "fc_PRES", "required":
+    true}, {"type": "double", "name": "fc_WSPM", "required": true}, {"type": "double",
+    "name": "fc_RAIN", "required": true}, {"type": "double", "name": "fc_wind_u",
+    "required": true}, {"type": "double", "name": "fc_wind_v", "required": true},
+    {"type": "double", "name": "fc_dewp_spread", "required": true}, {"type": "double",
+    "name": "fc_pres_change", "required": true}, {"type": "double", "name": "fc_temp_change",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-11-29 10:54:30.040787'

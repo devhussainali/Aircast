@@ -93,7 +93,8 @@ retraining_events = Table(
     Column("trigger", String(64), nullable=False),
     Column("champion_version_before", String(16)),
     Column("candidate_version", String(16)),
-    Column("decision", String(32), nullable=False),  # promoted | kept_champion | rejected | failed
+    # promoted | kept_champion | rejected | failed | rolled_back
+    Column("decision", String(32), nullable=False),
     Column("details_json", Text, nullable=False),
 )
 
@@ -171,6 +172,13 @@ class PredictionStore:
     def read_monitoring_runs(self) -> pd.DataFrame:
         with self.engine.connect() as conn:
             return pd.read_sql(select(monitoring_runs).order_by(monitoring_runs.c.month), conn)
+
+    def save_retraining_event(self, row: dict[str, Any], details: dict[str, Any]) -> int:
+        """Append one retraining attempt (or rollback). Returns the new event id."""
+        record = {**row, "details_json": json.dumps(details, default=str)}
+        with self.engine.begin() as conn:
+            result = conn.execute(insert(retraining_events), [record])
+        return int(result.inserted_primary_key[0]) if result.inserted_primary_key else 0
 
     def read_retraining_events(self) -> pd.DataFrame:
         with self.engine.connect() as conn:
