@@ -1,0 +1,88 @@
+# Data configuration for AirCast.
+# Every value that controls *what data we use and how we judge it* lives here, not in code.
+
+source:
+  name: "Beijing Multi-Site Air Quality (UCI #501)"
+  doi: "10.24432/C5RK5G"
+  license: "CC BY 4.0"
+  url: "https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip"
+  # SHA-256 measured on 2026-11-29. If UCI ever changes the file, ingestion stops instead of
+  # silently training on different data.
+  sha256: "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4"
+  zip_name: "beijing_multi_site_air_quality.zip"
+  inner_zip: "PRSA2017_Data_20130301-20170228.zip"
+  csv_glob: "PRSA_Data_*_20130301-20170228.csv"
+  download_timeout_s: 120
+  download_retries: 3
+
+paths:
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  validation_report_dir: reports/validation
+
+stations:
+  - Aotizhongxin
+  - Changping
+  - Dingling
+  - Dongsi
+  - Guanyuan
+  - Gucheng
+  - Huairou
+  - Nongzhanguan
+  - Shunyi
+  - Tiantan
+  - Wanliu
+  - Wanshouxigong
+
+time:
+  start: "2013-03-01 00:00"
+  end: "2017-02-28 23:00"
+
+wind_directions: [N, NNE, NE, ENE, E, ESE, SE, SSE, S, SSW, SW, WSW, W, WNW, NW, NNW]
+
+validation:
+  # Hard limits: values outside these are physically impossible -> counted as errors.
+  physical_ranges:
+    PM2.5: [0, 1500]
+    PM10: [0, 2000]
+    SO2: [0, 1000]
+    NO2: [0, 1000]
+    CO: [0, 20000]
+    O3: [0, 1500]
+    TEMP: [-40, 50]
+    PRES: [900, 1100]
+    DEWP: [-60, 40]
+    RAIN: [0, 200]
+    WSPM: [0, 50]
+  # Above this fraction of physically-impossible values in a column, the pipeline stops.
+  max_out_of_range_fraction: 0.0
+  # Maximum allowed share of missing values per column (fail above). Measured values are
+  # 0.08%–4.9%, so these leave headroom while still catching a broken file.
+  max_missing_fraction:
+    default: 0.05
+    CO: 0.08
+  # Suspicious-but-possible values: flagged as warnings and set to missing in preprocessing.
+  # 999 is an instrument cap/sentinel for PM; O3 > 500 ug/m3 is far above anything
+  # recorded in Beijing and almost certainly a sensor fault.
+  suspicious:
+    PM2.5: { min_sentinel: 999 }
+    PM10: { min_sentinel: 999 }
+    O3: { above: 500 }
+  # Gap reporting threshold (hours) for the PM2.5 target.
+  long_gap_hours: 24
+
+preprocess:
+  # Causal imputation only: carry the last observation forward for at most this many hours.
+  # (We never interpolate using future values: the API cannot see the future either.)
+  max_ffill_hours: 3
+
+split:
+  # Time-based split (inclusive month ranges). No shuffling anywhere.
+  train: ["2013-03-01", "2015-02-28"]
+  validation: ["2015-03-01", "2015-08-31"]
+  test: ["2015-09-01", "2016-02-29"]
+  replay: ["2016-03-01", "2017-02-28"]
+  # Drop this many hours at the end of each period: their 24h-ahead targets fall in the
+  # next period and would leak information across the boundary.
+  embargo_hours: 24

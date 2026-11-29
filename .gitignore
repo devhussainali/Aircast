@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# Secrets / local env
+.env
+*.local.*
+
+# Data and generated artifacts (tracked by DVC, not git)
+/data/
+/mlruns/
+/mlartifacts/
+mlflow.db
+aircast.db
+*.db-journal
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

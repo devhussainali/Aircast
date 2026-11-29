@@ -1,0 +1,121 @@
+{
+  "status": "PASSED_WITH_WARNINGS",
+  "passed": true,
+  "n_rows": 420768,
+  "checks": [
+    {
+      "name": "non_empty",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "rows": 420768
+      }
+    },
+    {
+      "name": "schema",
+      "severity": "error",
+      "passed": true,
+      "details": {}
+    },
+    {
+      "name": "timestamps_parse",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "invalid": 0
+      }
+    },
+    {
+      "name": "timestamps_in_range",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "outside": 0,
+        "range": [
+          "2013-03-01 00:00",
+          "2017-02-28 23:00"
+        ]
+      }
+    },
+    {
+      "name": "unique_station_timestamp",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "duplicates": 0
+      }
+    },
+    {
+      "name": "hourly_grid_complete",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "missing_rows_by_station": {}
+      }
+    },
+    {
+      "name": "missing_fraction",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "fractions": {
+          "PM2.5": 0.02077,
+          "PM10": 0.01533,
+          "SO2": 0.02144,
+          "NO2": 0.02879,
+          "CO": 0.0492,
+          "O3": 0.03155,
+          "TEMP": 0.00095,
+          "PRES": 0.00093,
+          "DEWP": 0.00096,
+          "RAIN": 0.00093,
+          "WSPM": 0.00076,
+          "wd": 0.00433
+        },
+        "over_limit": {}
+      }
+    },
+    {
+      "name": "physical_ranges",
+      "severity": "error",
+      "passed": true,
+      "details": {
+        "violations": {}
+      }
+    },
+    {
+      "name": "suspicious_values",
+      "severity": "warning",
+      "passed": false,
+      "details": {
+        "counts": {
+          "PM2.5": 1,
+          "PM10": 3,
+          "O3": 18
+        },
+        "action": "set to missing during preprocessing"
+      }
+    },
+    {
+      "name": "PM2.5_gaps_over_24h",
+      "severity": "warning",
+      "passed": false,
+      "details": {
+        "long_gaps_by_station": {
+          "Aotizhongxin": 4,
+          "Changping": 4,
+          "Dingling": 4,
+          "Dongsi": 6,
+          "Guanyuan": 4,
+          "Gucheng": 2,
+          "Huairou": 5,
+          "Nongzhanguan": 1,
+          "Shunyi": 5,
+          "Wanshouxigong": 2
+        },
+        "longest_gap_hours": 343
+      }
+    }
+  ],
+  "created_at": "2026-11-29T09:10:26.584131+00:00"
+}
