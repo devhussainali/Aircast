@@ -1,0 +1,12 @@
+uv run aircast train
+15:00:29 INFO    aircast.models.train: rows: train=153293 validation=101639 test=50818
+15:00:29 INFO    aircast.models.train: baseline persistence  val MAE=56.65
+15:00:29 INFO    aircast.models.train: baseline climatology  val MAE=56.35
+15:00:36 INFO    aircast.models.train: model ridge          val MAE=37.69 skill=0.335 (7s) params={'alpha': 100.0}
+15:01:30 INFO    aircast.models.train: model random_forest  val MAE=34.37 skill=0.393 (54s) params={'n_estimators': 150, 'max_depth': 18, 'min_samples_leaf': 10, 'max_features': 0.3, 'max_samples': 0.3}
+15:06:32 INFO    aircast.models.train: model hist_gb        val MAE=32.68 skill=0.423 (301s) params={'learning_rate': 0.05, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.0}
+15:10:16 INFO    aircast.models.train: model hist_gb_mae    val MAE=32.70 skill=0.423 (224s) params={'loss': 'absolute_error', 'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.1}
+15:10:16 INFO    aircast.models.train: selected hist_gb (validation MAE 32.68)
+15:10:26 INFO    aircast.models.train: TEST (touched once): MAE=37.00 skill=0.399
+15:10:26 INFO    aircast.cli: selected hist_gb; outputs in artifacts/model and reports/evaluation
+train exit code: 0

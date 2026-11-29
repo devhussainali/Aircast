@@ -1,9 +1,23 @@
 # AirCast-MLOps — Project Proposal, Dataset Research & Architecture
 
-> Phases 0–2 deliverable · Status: **awaiting approval before any code is written**
+> Phases 0–2 deliverable · Status: **approved 2026-11-29**, with the amendments below made during implementation
 > Prepared: 2026-11-29
 
 ---
+
+## Amendments during implementation
+
+These are changes made during step C, each prompted by evidence. They are listed here instead of silently rewriting the plan.
+
+| # | Change | Reason |
+|---|---|---|
+| A1 | Gap filling changed from interpolation to **causal forward-fill**, at most 3 hours. | Interpolation, and even "fill only short gaps", needs future values that the live API will never have. |
+| A2 | Validation changed from 6 months (Mar–Aug) to a **full year** (Sep 2014–Aug 2015). Training is now Mar 2013–Aug 2014. | With summer-only validation, a model passed the quality gate but was worse than persistence in the winter test period. |
+| A3 | Added a **test-period acceptance gate**. A model that does not beat persistence by at least 10% on test is saved but marked `approved: false`. | Prevents deploying a model that only looked good on validation. |
+| A4 | Selection is now **constrained**. A candidate's event recall must be at least the persistence baseline's, and the lowest MAE wins among those that qualify. A raw-scale MAE-loss gradient-boosting candidate was added. | The lowest-MAE model, with a `log1p` target, biased forecasts low and missed smog episodes. This contradicted objective O2. |
+| A5 | **The weather forecast for t+24 is now a model input.** In training, evaluation and replay, observed weather at t+24 plus synthetic forecast error stands in for the forecast. | With observations only, no model beat persistence on the 2015–16 test winter. Approved by the project owner on 2026-11-29. |
+
+**Integrity note.** The test period was evaluated several times while A2–A5 were diagnosed, so it is no longer a perfectly untouched holdout. The **12-month replay period (Mar 2016–Feb 2017) has never been used for any decision**. It serves as the unbiased out-of-sample evaluation in the monitoring phase.
 
 ## Contents
 
@@ -202,7 +216,7 @@ PM2.5 per "data year", running March to February:
 ### Limitations
 
 1. **Historical, not live.** The data ends in February 2017. Production use is simulated by *replaying real 2016–17 data month by month*. The measurements are real; only the timing of their arrival is simulated.
-2. **No weather forecasts.** A real operational system would use the weather forecast for tomorrow. Here, only weather observed at forecast time is available, so the accuracy reported is honest but lower than what an operational system could reach.
+2. **No archived weather forecasts.** Operational systems use the weather forecast for tomorrow, and the dataset contains none. Following amendment A5, the model takes a forecast as input. In training and replay, that forecast is *observed weather at t+24 plus synthetic noise* sized like typical 24-hour forecast errors. Real forecast errors are larger in extreme weather and correlated over time, so the **reported accuracy is an optimistic estimate**. The live API accepts real forecasts.
 3. **Meteorology is approximate.** Weather comes from the *nearest* weather station, not from the air-quality site itself.
 4. **Sensor gaps and outliers.** Missing values are handled explicitly and never silently filled with zeros. Gaps are filled *causally*: the last observation is carried forward for at most 3 hours, never interpolated from future values. Training targets use only measured PM2.5, never filled-in values.
 5. **Single city, older period.** The model should not be claimed to generalise to other cities or to the present day.
@@ -218,7 +232,7 @@ The **only** synthetic data in the project will be the *drift-injection fixtures
 
 ### Problem statement
 
-Sudden spikes in PM2.5 in Beijing can be dangerous for vulnerable people. Air quality is easy to measure but harder to anticipate. Given the last 24 hours of pollutant and weather observations at a monitoring station, **predict the PM2.5 concentration 24 hours ahead**, and translate it into the China HJ 633-2012 air-quality category:
+Sudden spikes in PM2.5 in Beijing can be dangerous for vulnerable people. Air quality is easy to measure but harder to anticipate. Given the last 24 hours of pollutant and weather observations at a monitoring station, plus the weather forecast for the next day (amendment A5), **predict the PM2.5 concentration 24 hours ahead**, and translate it into the China HJ 633-2012 air-quality category:
 
 | Category | PM2.5 (µg/m³) |
 |---|---|
@@ -279,10 +293,10 @@ Features are computed per station, using data at or before time *t* only:
 ### Leakage-safe time-based split
 
 ```
-2013-03 ─────────── 2015-02 │ 2015-03 ─ 2015-08 │ 2015-09 ─ 2016-02 │ 2016-03 ─────────── 2017-02
-        TRAIN (24 mo)       │  VALIDATION (6 mo) │   TEST (6 mo)      │ PRODUCTION REPLAY STREAM (12 mo)
-   tuning via TimeSeriesSplit│  model selection   │  touched ONCE      │ fed month by month to the live
-                            │                    │  for final report  │ API, monitoring and retraining
+2013-03 ──── 2014-08 │ 2014-09 ──── 2015-08 │ 2015-09 ─ 2016-02 │ 2016-03 ─────────── 2017-02
+  TRAIN (18 mo)       │ VALIDATION (12 mo)   │   TEST (6 mo)      │ PRODUCTION REPLAY STREAM (12 mo)
+  tuning: TimeSeries- │ model selection, all │ acceptance gate    │ fed month by month to the live
+  Split inside train  │ seasons (amend. A2)  │ (amend. A3)        │ API; never used for decisions
 ```
 
 - **24-hour embargo:** the last 24 hours before each split boundary are dropped, because their targets would fall in the next period.

@@ -52,7 +52,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "PL", "RUF"]
-ignore = ["PLR0913", "PLR2004"]
+ignore = ["PLR0913", "PLR2004", "N803", "N806"]  # N80x: X is the sklearn convention
 
 [tool.ruff.lint.per-file-ignores]
 # CLI imports each stage lazily so `aircast --help` stays fast.
@@ -68,6 +68,9 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Put src/ on the path directly as well: on macOS, Python 3.12 ignores the editable-install
+# .pth file whenever the OS flags it "hidden" (see `make setup`).
+pythonpath = ["src", "."]
 addopts = "-ra --strict-markers"
 markers = [
     "slow: needs the full dataset (run locally, skipped in CI)",

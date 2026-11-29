@@ -19,6 +19,7 @@ build/
 # Data and generated artifacts (tracked by DVC, not git)
 /data/
 /mlruns/
+/artifacts/
 /mlartifacts/
 mlflow.db
 aircast.db

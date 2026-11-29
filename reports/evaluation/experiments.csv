@@ -1,0 +1,7 @@
+model,baseline,cv_mae,val_mae,val_rmse,val_r2,val_skill,val_event_recall,val_event_precision,fit_seconds
+persistence,True,,56.649,82.975,-0.279,0.0,0.5288,0.526,0.0
+climatology,True,,56.351,73.126,0.0067,0.0053,0.7212,0.4355,0.0
+ridge,False,49.419,37.693,64.662,0.2233,0.3346,0.6136,0.7701,7.1
+random_forest,False,43.716,34.37,54.165,0.455,0.3933,0.6004,0.7966,53.8
+hist_gb,False,41.526,32.684,51.379,0.5096,0.423,0.6565,0.7964,300.8
+hist_gb_mae,False,41.24,32.704,49.048,0.5531,0.4227,0.7324,0.7398,223.6

@@ -1,0 +1,302 @@
+{
+  "selected": "hist_gb",
+  "experiments": [
+    {
+      "name": "persistence",
+      "params": {},
+      "validation": {
+        "n": 101639,
+        "mae": 56.64873129408987,
+        "rmse": 82.97547327364805,
+        "r2": -0.27896844241378416,
+        "bias": 0.30211631361977187,
+        "event_precision": 0.525956712672522,
+        "event_recall": 0.5288042049934297,
+        "event_f1": 0.5273766152071921,
+        "aqi_category_accuracy": 0.3397613120947668,
+        "mae_by_station": {
+          "Aotizhongxin": 58.234811309004854,
+          "Changping": 53.60778838223165,
+          "Dingling": 52.104646840148696,
+          "Dongsi": 60.99882972498537,
+          "Guanyuan": 56.07714452214452,
+          "Gucheng": 55.09276223776224,
+          "Huairou": 49.169935559461045,
+          "Nongzhanguan": 63.46292015567873,
+          "Shunyi": 56.11502176214563,
+          "Tiantan": 58.07544881702532,
+          "Wanliu": 56.76194450975782,
+          "Wanshouxigong": 60.336977798997374
+        },
+        "skill_vs_persistence": 0.0
+      },
+      "cv_mae": null,
+      "fit_seconds": 0.0,
+      "is_baseline": true
+    },
+    {
+      "name": "climatology",
+      "params": {},
+      "validation": {
+        "n": 101639,
+        "mae": 56.351132968277,
+        "rmse": 73.12578081292584,
+        "r2": 0.006652083870069325,
+        "bias": 11.421700132842375,
+        "event_precision": 0.4355389083752599,
+        "event_recall": 0.7212089356110382,
+        "event_f1": 0.5430994389305046,
+        "aqi_category_accuracy": 0.20296342939226084,
+        "skill_vs_persistence": 0.005253397896378242,
+        "mae_by_station": {
+          "Aotizhongxin": 57.135046904024996,
+          "Changping": 53.708051645192725,
+          "Dingling": 54.3535719778189,
+          "Dongsi": 59.44234075195264,
+          "Guanyuan": 55.352647887829775,
+          "Gucheng": 55.81273056148481,
+          "Huairou": 50.61831014050518,
+          "Nongzhanguan": 60.623710676088095,
+          "Shunyi": 55.03713334792883,
+          "Tiantan": 56.49680824943841,
+          "Wanliu": 59.470015266847774,
+          "Wanshouxigong": 58.28753723365719
+        }
+      },
+      "cv_mae": null,
+      "fit_seconds": 0.0,
+      "is_baseline": true
+    },
+    {
+      "name": "ridge",
+      "params": {
+        "alpha": 100.0
+      },
+      "validation": {
+        "n": 101639,
+        "mae": 37.69284086583624,
+        "rmse": 64.66213760689752,
+        "r2": 0.22328719111719764,
+        "bias": -9.935033171970275,
+        "event_precision": 0.7700603542099534,
+        "event_recall": 0.6136399474375821,
+        "event_f1": 0.6830088780330842,
+        "aqi_category_accuracy": 0.46653351567803697,
+        "skill_vs_persistence": 0.3346216233836695,
+        "mae_by_station": {
+          "Aotizhongxin": 38.40292411905833,
+          "Changping": 36.1545674220019,
+          "Dingling": 35.2367814341343,
+          "Dongsi": 38.89875910978389,
+          "Guanyuan": 36.96345177897245,
+          "Gucheng": 38.12723506121879,
+          "Huairou": 34.02567964986418,
+          "Nongzhanguan": 40.250135078528814,
+          "Shunyi": 37.524047496959824,
+          "Tiantan": 37.93963244578705,
+          "Wanliu": 38.94627403068614,
+          "Wanshouxigong": 39.964944224478934
+        }
+      },
+      "cv_mae": 49.419327550519675,
+      "fit_seconds": 7.05472070898395,
+      "is_baseline": false
+    },
+    {
+      "name": "random_forest",
+      "params": {
+        "n_estimators": 150,
+        "max_depth": 18,
+        "min_samples_leaf": 10,
+        "max_features": 0.3,
+        "max_samples": 0.3
+      },
+      "validation": {
+        "n": 101639,
+        "mae": 34.36985659683515,
+        "rmse": 54.16522100759321,
+        "r2": 0.4549938646384877,
+        "bias": -15.126227968280684,
+        "event_precision": 0.7966456292060392,
+        "event_recall": 0.6004467805519054,
+        "event_f1": 0.6847697402928262,
+        "aqi_category_accuracy": 0.4848827713771289,
+        "skill_vs_persistence": 0.3932810883547372,
+        "mae_by_station": {
+          "Aotizhongxin": 35.017525919217086,
+          "Changping": 32.778831799741205,
+          "Dingling": 32.76218511348877,
+          "Dongsi": 36.0702956310847,
+          "Guanyuan": 34.54835429948979,
+          "Gucheng": 33.892747369766376,
+          "Huairou": 30.382680232173136,
+          "Nongzhanguan": 37.6566764651602,
+          "Shunyi": 34.164461026626135,
+          "Tiantan": 34.179715213642496,
+          "Wanliu": 35.50654684836272,
+          "Wanshouxigong": 35.56487046288159
+        }
+      },
+      "cv_mae": 43.716386595213415,
+      "fit_seconds": 53.84117054095259,
+      "is_baseline": false
+    },
+    {
+      "name": "hist_gb",
+      "params": {
+        "learning_rate": 0.05,
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 0.0
+      },
+      "validation": {
+        "n": 101639,
+        "mae": 32.683981799203075,
+        "rmse": 51.37897110708175,
+        "r2": 0.5096217963995111,
+        "bias": -12.14705700762579,
+        "event_precision": 0.7964037492826628,
+        "event_recall": 0.6565045992115637,
+        "event_f1": 0.7197187968191772,
+        "aqi_category_accuracy": 0.505986875116835,
+        "skill_vs_persistence": 0.42304123936111915,
+        "mae_by_station": {
+          "Aotizhongxin": 33.20446892592697,
+          "Changping": 31.396541809488944,
+          "Dingling": 31.27299747036554,
+          "Dongsi": 33.725937093182864,
+          "Guanyuan": 32.87260212362133,
+          "Gucheng": 32.03201423204635,
+          "Huairou": 29.042911779157258,
+          "Nongzhanguan": 35.45705533098413,
+          "Shunyi": 32.602049700422874,
+          "Tiantan": 32.577554947380584,
+          "Wanliu": 33.90217731474513,
+          "Wanshouxigong": 34.20685224833626
+        }
+      },
+      "cv_mae": 41.525974747120934,
+      "fit_seconds": 300.8009045840008,
+      "is_baseline": false
+    },
+    {
+      "name": "hist_gb_mae",
+      "params": {
+        "loss": "absolute_error",
+        "learning_rate": 0.03,
+        "max_iter": 300,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 0.1
+      },
+      "validation": {
+        "n": 101639,
+        "mae": 32.70424862882591,
+        "rmse": 49.04828147579365,
+        "r2": 0.5531024814737021,
+        "bias": -5.882814489860205,
+        "event_precision": 0.7398253112804312,
+        "event_recall": 0.7323784494086728,
+        "event_f1": 0.7360830460794802,
+        "aqi_category_accuracy": 0.47812355493462155,
+        "skill_vs_persistence": 0.42268347619220337,
+        "mae_by_station": {
+          "Aotizhongxin": 33.532125072998554,
+          "Changping": 31.225281693899188,
+          "Dingling": 31.52467457999826,
+          "Dongsi": 34.00690618755289,
+          "Guanyuan": 33.01830369071176,
+          "Gucheng": 31.657275014989043,
+          "Huairou": 29.25888283371306,
+          "Nongzhanguan": 35.45851210628984,
+          "Shunyi": 32.55793069988994,
+          "Tiantan": 32.35881096849313,
+          "Wanliu": 34.10768862642015,
+          "Wanshouxigong": 33.835836053803824
+        }
+      },
+      "cv_mae": 41.239881225947585,
+      "fit_seconds": 223.60901879199082,
+      "is_baseline": false
+    }
+  ],
+  "test": {
+    "n": 50818,
+    "mae": 37.002352718003436,
+    "rmse": 67.02569562106873,
+    "r2": 0.5649041323087307,
+    "bias": -12.097925319170773,
+    "event_precision": 0.8205643968526297,
+    "event_recall": 0.7669763326697633,
+    "event_f1": 0.7928659216280333,
+    "aqi_category_accuracy": 0.5218623322444803,
+    "skill_vs_persistence": 0.39947325427907376,
+    "mae_by_station": {
+      "Aotizhongxin": 38.70771564566502,
+      "Changping": 29.45340679136724,
+      "Dingling": 30.41875619448944,
+      "Dongsi": 39.90515577648284,
+      "Guanyuan": 37.092310664326206,
+      "Gucheng": 38.46312445836265,
+      "Huairou": 34.336232450275,
+      "Nongzhanguan": 41.05980311661588,
+      "Shunyi": 39.28569956483105,
+      "Tiantan": 38.92506562901795,
+      "Wanliu": 36.42554694039651,
+      "Wanshouxigong": 39.70768178178478
+    }
+  },
+  "test_baselines": {
+    "persistence": {
+      "n": 50818,
+      "mae": 61.616494155614156,
+      "rmse": 105.84976445736793,
+      "r2": -0.08513080006472751,
+      "bias": -0.5535636979023181,
+      "event_precision": 0.6245004440497336,
+      "event_recall": 0.6221521787215218,
+      "event_f1": 0.6233240997229917,
+      "aqi_category_accuracy": 0.4356133653429887,
+      "mae_by_station": {
+        "Aotizhongxin": 64.73003269500234,
+        "Changping": 49.245532435740515,
+        "Dingling": 51.450461101915344,
+        "Dongsi": 66.5661166627934,
+        "Guanyuan": 63.038774088692826,
+        "Gucheng": 66.45439390331032,
+        "Huairou": 54.29768649669499,
+        "Nongzhanguan": 67.283527696793,
+        "Shunyi": 65.06546644844518,
+        "Tiantan": 63.68777648428405,
+        "Wanliu": 61.482573099415205,
+        "Wanshouxigong": 65.66468913146655
+      }
+    },
+    "climatology": {
+      "n": 50818,
+      "mae": 80.02147696049235,
+      "rmse": 106.93577501989061,
+      "r2": -0.10751174705731326,
+      "bias": 6.739279100098615,
+      "event_precision": 0.326746066754889,
+      "event_recall": 0.6144105286441053,
+      "event_f1": 0.4266159841809211,
+      "aqi_category_accuracy": 0.1256247786217482,
+      "mae_by_station": {
+        "Aotizhongxin": 82.62375089049344,
+        "Changping": 67.46724871558973,
+        "Dingling": 70.11881721869943,
+        "Dongsi": 87.26212255936066,
+        "Guanyuan": 81.70684174873071,
+        "Gucheng": 82.33601348098433,
+        "Huairou": 70.55473078264363,
+        "Nongzhanguan": 87.59979937203302,
+        "Shunyi": 82.64015479640864,
+        "Tiantan": 81.77979284172551,
+        "Wanliu": 82.12600762880372,
+        "Wanshouxigong": 83.59175977921807
+      }
+    }
+  }
+}

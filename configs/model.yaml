@@ -1,0 +1,46 @@
+# Model experiments. Selection criterion: lowest MAE on the validation period.
+
+random_seed: 42
+primary_metric: mae
+# A model is only acceptable if it beats persistence by at least this fraction of MAE
+# (skill = 1 - MAE_model / MAE_persistence).
+min_skill_vs_persistence: 0.10
+# Early-warning constraint: a candidate may only be selected if its recall of high-pollution
+# events (PM2.5 > event_threshold) is at least this fraction of persistence's recall.
+# Without it, the lowest-MAE model was one that systematically under-predicted smog episodes.
+min_event_recall_vs_persistence: 1.0
+tuning:
+  cv_splits: 3           # TimeSeriesSplit folds inside the TRAIN period only
+  target_transform: log1p   # default; a candidate may override it
+
+candidates:
+  ridge:
+    params: { alpha: 1.0 }
+    search: { alpha: [0.01, 0.1, 1.0, 10.0, 100.0] }
+    n_iter: 5
+  random_forest:
+    params: { n_estimators: 150, max_depth: 18, min_samples_leaf: 5, max_features: 0.5, max_samples: 0.3 }
+    search: { max_depth: [12, 18, 24], min_samples_leaf: [2, 5, 10], max_features: [0.3, 0.5] }
+    n_iter: 3
+  hist_gb:
+    params: { learning_rate: 0.05, max_iter: 600, max_leaf_nodes: 31, min_samples_leaf: 40, l2_regularization: 0.0 }
+    search:
+      learning_rate: [0.03, 0.05, 0.1]
+      max_leaf_nodes: [15, 31, 63]
+      min_samples_leaf: [20, 40, 100]
+      l2_regularization: [0.0, 0.1, 1.0]
+      max_iter: [300, 600]
+    n_iter: 12
+  hist_gb_mae:
+    # Same model family, trained directly on ug/m3 with an absolute-error (MAE) loss.
+    # log1p lowers MAE slightly but biases forecasts low, so it misses pollution events.
+    estimator: hist_gb
+    target_transform: none
+    params: { loss: absolute_error, learning_rate: 0.05, max_iter: 600, max_leaf_nodes: 31, min_samples_leaf: 40, l2_regularization: 0.0 }
+    search:
+      learning_rate: [0.03, 0.05, 0.1]
+      max_leaf_nodes: [15, 31, 63]
+      min_samples_leaf: [20, 40, 100]
+      l2_regularization: [0.0, 0.1, 1.0]
+      max_iter: [300, 600]
+    n_iter: 8

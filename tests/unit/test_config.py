@@ -34,6 +34,9 @@ def test_bad_checksum_format_is_rejected(raw_cfg: dict) -> None:
 
 
 def test_overlapping_splits_are_rejected(raw_cfg: dict) -> None:
-    raw_cfg["split"]["validation"] = ["2015-02-01", "2015-08-31"]  # overlaps train
+    raw_cfg["split"]["validation"] = [
+        "2014-08-01",
+        "2015-08-31",
+    ]  # overlaps train (ends 2014-08-31)
     with pytest.raises(ValidationError, match="overlap"):
         DataConfig.model_validate(raw_cfg)

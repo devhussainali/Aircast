@@ -78,9 +78,12 @@ preprocess:
   max_ffill_hours: 3
 
 split:
-  # Time-based split (inclusive month ranges). No shuffling anywhere.
-  train: ["2013-03-01", "2015-02-28"]
-  validation: ["2015-03-01", "2015-08-31"]
+  # Time-based split (inclusive date ranges). No shuffling anywhere.
+  # Validation covers a FULL YEAR so model selection sees every season. (A first version used
+  # Mar-Aug only; a Ridge model then passed the quality gate on summer data but was worse than
+  # persistence in the winter test period. See docs/00_proposal_and_architecture.md.)
+  train: ["2013-03-01", "2014-08-31"]
+  validation: ["2014-09-01", "2015-08-31"]
   test: ["2015-09-01", "2016-02-29"]
   replay: ["2016-03-01", "2017-02-28"]
   # Drop this many hours at the end of each period: their 24h-ahead targets fall in the

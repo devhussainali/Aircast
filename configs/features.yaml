@@ -1,0 +1,29 @@
+# Feature engineering configuration. Shared by training AND the API (same code, same config).
+
+horizon_hours: 24          # predict PM2.5 this many hours after the last observation
+pm25_lags: [0, 1, 2, 3, 6, 12, 24]   # hours back; lag 0 = the latest observation
+rolling_windows: [6, 12, 24]         # hours; rolling means of PM2.5
+wind_rolling_hours: 6                # rolling mean of wind vector components
+# Beijing's official central heating season (coal/gas heating raises PM2.5).
+heating_season: { start_month_day: "11-15", end_month_day: "03-15" }
+# A row is only usable if these features exist (long sensor outages are excluded, and the
+# API rejects such requests): without the latest PM2.5 there is nothing sensible to forecast.
+required_features: [pm25_lag_0, pm25_roll_mean_24, fc_TEMP, fc_WSPM]
+# High-pollution event threshold (China 24-h Grade II PM2.5 limit, ug/m3).
+event_threshold: 75
+
+# Weather forecast for the target time (t + horizon) is a model INPUT, as in operational
+# air-quality forecasting. The live API receives a real forecast from the caller. For training,
+# evaluation and replay we use a PROXY: observed weather at t+24 + SYNTHETIC forecast error
+# (see src/aircast/features/forecast_proxy.py). The error sizes below are ASSUMPTIONS,
+# roughly typical of 24-hour numerical weather forecasts.
+forecast_weather:
+  enabled: true
+  proxy_noise:
+    seed: 7
+    temp_sd: 1.5          # degC
+    dewp_sd: 2.0          # degC
+    pres_sd: 1.5          # hPa
+    wspm_sd: 1.0          # m/s
+    rain_log_sd: 0.7      # multiplicative (log-normal) error on rainfall
+    wind_dir_sd_deg: 35   # degrees

@@ -14,7 +14,7 @@ from __future__ import annotations
 import itertools
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -163,3 +163,73 @@ def load_data_config(path: Path | None = None, settings: Settings | None = None)
     settings = settings or get_settings()
     path = path or settings.configs_path / "data.yaml"
     return DataConfig.model_validate(load_yaml(path)).resolve(settings.home)
+
+
+class HeatingSeason(_Strict):
+    start_month_day: str = Field(pattern=r"^\d{2}-\d{2}$")
+    end_month_day: str = Field(pattern=r"^\d{2}-\d{2}$")
+
+
+class ProxyNoiseConfig(_Strict):
+    seed: int
+    temp_sd: float = Field(ge=0)
+    dewp_sd: float = Field(ge=0)
+    pres_sd: float = Field(ge=0)
+    wspm_sd: float = Field(ge=0)
+    rain_log_sd: float = Field(ge=0)
+    wind_dir_sd_deg: float = Field(ge=0)
+
+
+class ForecastWeatherConfig(_Strict):
+    enabled: bool
+    proxy_noise: ProxyNoiseConfig
+
+
+class FeatureConfig(_Strict):
+    horizon_hours: int = Field(ge=1, le=72)
+    pm25_lags: list[int] = Field(min_length=1)
+    rolling_windows: list[int] = Field(min_length=1)
+    wind_rolling_hours: int = Field(ge=1)
+    heating_season: HeatingSeason
+    required_features: list[str]
+    event_threshold: float
+    forecast_weather: ForecastWeatherConfig
+
+    @property
+    def min_history_hours(self) -> int:
+        """Hourly rows needed before t to compute every feature at t (lags, 24h diffs)."""
+        return max([*self.pm25_lags, *self.rolling_windows, 24]) + 1
+
+
+class CandidateConfig(_Strict):
+    estimator: str | None = None  # model family; defaults to the candidate's name
+    target_transform: Literal["none", "log1p"] | None = None  # overrides tuning default
+    params: dict[str, Any] = Field(default_factory=dict)
+    search: dict[str, list[Any]] = Field(default_factory=dict)
+    n_iter: int = Field(default=0, ge=0)
+
+
+class TuningConfig(_Strict):
+    cv_splits: int = Field(ge=2)
+    target_transform: Literal["none", "log1p"] = "log1p"
+
+
+class ModelConfig(_Strict):
+    random_seed: int
+    primary_metric: Literal["mae"] = "mae"
+    min_skill_vs_persistence: float = Field(ge=0, lt=1)
+    min_event_recall_vs_persistence: float = Field(default=1.0, ge=0, le=2)
+    tuning: TuningConfig
+    candidates: dict[str, CandidateConfig] = Field(min_length=1)
+
+
+def load_feature_config(
+    path: Path | None = None, settings: Settings | None = None
+) -> FeatureConfig:
+    settings = settings or get_settings()
+    return FeatureConfig.model_validate(load_yaml(path or settings.configs_path / "features.yaml"))
+
+
+def load_model_config(path: Path | None = None, settings: Settings | None = None) -> ModelConfig:
+    settings = settings or get_settings()
+    return ModelConfig.model_validate(load_yaml(path or settings.configs_path / "model.yaml"))

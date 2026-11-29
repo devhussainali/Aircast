@@ -2,8 +2,11 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 RUN := $(UV) run
+# uv flags .venv "hidden" on macOS and Python 3.12 skips hidden .pth files, which breaks the
+# editable install. Putting src/ on PYTHONPATH makes `import aircast` work regardless.
+export PYTHONPATH := src
 
-.PHONY: help setup lint format typecheck test test-all data validate preprocess
+.PHONY: help setup lint format typecheck test test-all data validate preprocess train
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -37,3 +40,6 @@ validate: ## Validate raw data, write reports/validation/raw_validation.json
 
 preprocess: ## Clean data -> data/interim/clean.parquet
 	$(RUN) aircast preprocess
+
+train: ## Run experiments and save the selected model
+	$(RUN) aircast train

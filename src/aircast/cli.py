@@ -52,10 +52,28 @@ def _cmd_preprocess(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_train(args: argparse.Namespace) -> int:
+    import pandas as pd
+
+    from aircast.config import load_feature_config, load_model_config
+    from aircast.models.train import run_experiments, save_training_outputs
+
+    dcfg = load_data_config()
+    clean = pd.read_parquet(dcfg.paths.interim_dir / "clean.parquet")
+    result = run_experiments(
+        clean, dcfg, load_feature_config(), load_model_config(), candidates=args.models
+    )
+    home = get_settings().home
+    save_training_outputs(result, home / "artifacts" / "model", home / "reports" / "evaluation")
+    log.info("selected %s; outputs in artifacts/model and reports/evaluation", result.selected)
+    return 0 if result.metadata["approved"] else 1
+
+
 COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
     "ingest": ("Download (or copy), checksum and extract the raw dataset", _cmd_ingest),
     "validate": ("Validate raw data and write a JSON report", _cmd_validate),
     "preprocess": ("Clean raw data into data/interim/clean.parquet", _cmd_preprocess),
+    "train": ("Run baselines + model experiments, select and save the best model", _cmd_train),
 }
 
 
@@ -72,6 +90,8 @@ def build_parser() -> argparse.ArgumentParser:
                 help="Use a local copy of the UCI zip instead of downloading",
             )
             p.add_argument("--force", action="store_true", help="Re-extract even if present")
+        if name == "train":
+            p.add_argument("--models", nargs="+", default=None, help="Subset of candidates")
     return parser
 
 
