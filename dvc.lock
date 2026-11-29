@@ -1,0 +1,390 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: aircast ingest
+    deps:
+    - path: data/raw/beijing_multi_site_air_quality.zip
+      hash: md5
+      md5: 99b984f58bdf4feffd0769d30888721f
+      size: 8192212
+    - path: src/aircast/data/ingest.py
+      hash: md5
+      md5: b8ded005dc56c465544ac6752f3c003a
+      size: 6049
+    params:
+      configs/data.yaml:
+        source:
+          name: 'Beijing Multi-Site Air Quality (UCI #501)'
+          doi: 10.24432/C5RK5G
+          license: CC BY 4.0
+          url: 
+            https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip
+          sha256: 
+            b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4
+          zip_name: beijing_multi_site_air_quality.zip
+          inner_zip: PRSA2017_Data_20130301-20170228.zip
+          csv_glob: PRSA_Data_*_20130301-20170228.csv
+          download_timeout_s: 120
+          download_retries: 3
+    outs:
+    - path: data/raw/csv
+      hash: md5
+      md5: 13a1fa98cad58e9ce3ab0d680ed71d60.dir
+      size: 32508303
+      nfiles: 12
+    - path: data/raw/manifest.json
+      hash: md5
+      md5: 71ae98d2214d302d367cfc78a34608f1
+      size: 2490
+  validate:
+    cmd: aircast validate
+    deps:
+    - path: data/raw/csv
+      hash: md5
+      md5: 13a1fa98cad58e9ce3ab0d680ed71d60.dir
+      size: 32508303
+      nfiles: 12
+    - path: src/aircast/data/validate.py
+      hash: md5
+      md5: d24d2348221339e3208cecb126cd7def
+      size: 9214
+    params:
+      configs/data.yaml:
+        stations:
+        - Aotizhongxin
+        - Changping
+        - Dingling
+        - Dongsi
+        - Guanyuan
+        - Gucheng
+        - Huairou
+        - Nongzhanguan
+        - Shunyi
+        - Tiantan
+        - Wanliu
+        - Wanshouxigong
+        time:
+          start: 2013-03-01 00:00
+          end: 2017-02-28 23:00
+        validation:
+          physical_ranges:
+            PM2.5:
+            - 0
+            - 1500
+            PM10:
+            - 0
+            - 2000
+            SO2:
+            - 0
+            - 1000
+            NO2:
+            - 0
+            - 1000
+            CO:
+            - 0
+            - 20000
+            O3:
+            - 0
+            - 1500
+            TEMP:
+            - -40
+            - 50
+            PRES:
+            - 900
+            - 1100
+            DEWP:
+            - -60
+            - 40
+            RAIN:
+            - 0
+            - 200
+            WSPM:
+            - 0
+            - 50
+          max_out_of_range_fraction: 0.0
+          max_missing_fraction:
+            default: 0.05
+            CO: 0.08
+          suspicious:
+            PM2.5:
+              min_sentinel: 999
+            PM10:
+              min_sentinel: 999
+            O3:
+              above: 500
+          long_gap_hours: 24
+    outs:
+    - path: reports/validation/raw_validation.json
+      hash: md5
+      md5: 9ec0ea190980c0e4887aecd5c624dabe
+      size: 2475
+  preprocess:
+    cmd: aircast preprocess
+    deps:
+    - path: data/raw/csv
+      hash: md5
+      md5: 13a1fa98cad58e9ce3ab0d680ed71d60.dir
+      size: 32508303
+      nfiles: 12
+    - path: src/aircast/data/preprocess.py
+      hash: md5
+      md5: af3265b606619397b8c61b060beb7eb4
+      size: 3806
+    - path: src/aircast/data/validate.py
+      hash: md5
+      md5: d24d2348221339e3208cecb126cd7def
+      size: 9214
+    params:
+      configs/data.yaml:
+        preprocess:
+          max_ffill_hours: 3
+        validation:
+          physical_ranges:
+            PM2.5:
+            - 0
+            - 1500
+            PM10:
+            - 0
+            - 2000
+            SO2:
+            - 0
+            - 1000
+            NO2:
+            - 0
+            - 1000
+            CO:
+            - 0
+            - 20000
+            O3:
+            - 0
+            - 1500
+            TEMP:
+            - -40
+            - 50
+            PRES:
+            - 900
+            - 1100
+            DEWP:
+            - -60
+            - 40
+            RAIN:
+            - 0
+            - 200
+            WSPM:
+            - 0
+            - 50
+          max_out_of_range_fraction: 0.0
+          max_missing_fraction:
+            default: 0.05
+            CO: 0.08
+          suspicious:
+            PM2.5:
+              min_sentinel: 999
+            PM10:
+              min_sentinel: 999
+            O3:
+              above: 500
+          long_gap_hours: 24
+    outs:
+    - path: data/interim/clean.parquet
+      hash: md5
+      md5: 111270b3f4a022dbbb879ca8483967e3
+      size: 6761938
+    - path: data/interim/preprocess_summary.json
+      hash: md5
+      md5: 17f1a8ea8e7792c0e2ed2ea20bd26c6a
+      size: 396
+  train:
+    cmd: aircast train
+    deps:
+    - path: data/interim/clean.parquet
+      hash: md5
+      md5: 111270b3f4a022dbbb879ca8483967e3
+      size: 6761938
+    - path: src/aircast/features
+      hash: md5
+      md5: 5c6a76a13ef4d0b34502ce2496bd7605.dir
+      size: 34296
+      nfiles: 8
+    - path: src/aircast/models
+      hash: md5
+      md5: 1863f7ceee890496928bd81c5d03b41a.dir
+      size: 91041
+      nfiles: 12
+    params:
+      configs/data.yaml:
+        split:
+          train:
+          - '2013-03-01'
+          - '2014-08-31'
+          validation:
+          - '2014-09-01'
+          - '2015-08-31'
+          test:
+          - '2015-09-01'
+          - '2016-02-29'
+          replay:
+          - '2016-03-01'
+          - '2017-02-28'
+          embargo_hours: 24
+      configs/features.yaml:
+        event_threshold: 75
+        forecast_weather:
+          enabled: true
+          proxy_noise:
+            seed: 7
+            temp_sd: 1.5
+            dewp_sd: 2.0
+            pres_sd: 1.5
+            wspm_sd: 1.0
+            rain_log_sd: 0.7
+            wind_dir_sd_deg: 35
+        heating_season:
+          start_month_day: 11-15
+          end_month_day: 03-15
+        horizon_hours: 24
+        pm25_lags:
+        - 0
+        - 1
+        - 2
+        - 3
+        - 6
+        - 12
+        - 24
+        required_features:
+        - pm25_lag_0
+        - pm25_roll_mean_24
+        - fc_TEMP
+        - fc_WSPM
+        rolling_windows:
+        - 6
+        - 12
+        - 24
+        wind_rolling_hours: 6
+      configs/model.yaml:
+        candidates:
+          ridge:
+            params:
+              alpha: 1.0
+            search:
+              alpha:
+              - 0.01
+              - 0.1
+              - 1.0
+              - 10.0
+              - 100.0
+            n_iter: 5
+          random_forest:
+            params:
+              n_estimators: 150
+              max_depth: 18
+              min_samples_leaf: 5
+              max_features: 0.5
+              max_samples: 0.3
+            search:
+              max_depth:
+              - 12
+              - 18
+              - 24
+              min_samples_leaf:
+              - 2
+              - 5
+              - 10
+              max_features:
+              - 0.3
+              - 0.5
+            n_iter: 3
+          hist_gb:
+            params:
+              learning_rate: 0.05
+              max_iter: 600
+              max_leaf_nodes: 31
+              min_samples_leaf: 40
+              l2_regularization: 0.0
+            search:
+              learning_rate:
+              - 0.03
+              - 0.05
+              - 0.1
+              max_leaf_nodes:
+              - 15
+              - 31
+              - 63
+              min_samples_leaf:
+              - 20
+              - 40
+              - 100
+              l2_regularization:
+              - 0.0
+              - 0.1
+              - 1.0
+              max_iter:
+              - 300
+              - 600
+            n_iter: 12
+          hist_gb_mae:
+            estimator: hist_gb
+            target_transform: none
+            params:
+              loss: absolute_error
+              learning_rate: 0.05
+              max_iter: 600
+              max_leaf_nodes: 31
+              min_samples_leaf: 40
+              l2_regularization: 0.0
+            search:
+              learning_rate:
+              - 0.03
+              - 0.05
+              - 0.1
+              max_leaf_nodes:
+              - 15
+              - 31
+              - 63
+              min_samples_leaf:
+              - 20
+              - 40
+              - 100
+              l2_regularization:
+              - 0.0
+              - 0.1
+              - 1.0
+              max_iter:
+              - 300
+              - 600
+            n_iter: 8
+        min_event_recall_vs_persistence: 1.0
+        min_skill_vs_persistence: 0.1
+        primary_metric: mae
+        random_seed: 42
+        tuning:
+          cv_splits: 3
+          target_transform: log1p
+      configs/registry.yaml:
+        aliases:
+          champion: champion
+          challenger: challenger
+          previous: previous_champion
+        experiment_name: aircast-pm25-24h
+        promotion:
+          min_relative_mae_improvement: 0.02
+          max_station_mae_degradation: 0.1
+          max_event_recall_drop: 0.02
+        registered_model_name: aircast-pm25
+    outs:
+    - path: reports/evaluation/experiments.csv
+      hash: md5
+      md5: 82997f1c797989617f599b6ebb96907b
+      size: 506
+    - path: reports/evaluation/experiments.json
+      hash: md5
+      md5: c1566d682a7d32f448e816933464def3
+      size: 9893
+    - path: reports/evaluation/metadata.json
+      hash: md5
+      md5: 79cc9486d19b0827e96e91802838515b
+      size: 3892
+    - path: reports/evaluation/metrics.json
+      hash: md5
+      md5: b191a863d4e4f4f40fed863ff5520aee
+      size: 449

@@ -1,0 +1,49 @@
+uv run dvc repro
+'data/raw/beijing_multi_site_air_quality.zip.dvc' didn't change, skipping
+Running stage 'ingest':
+> aircast ingest
+15:47:17 INFO    aircast.data.ingest: reusing existing /Users/macbook/Desktop/MLOps/data/raw/beijing_multi_site_air_quality.zip
+15:47:17 INFO    aircast.data.ingest: checksum verified (b04da438b2f3…)
+15:47:17 INFO    aircast.cli: ingested 12 files, 420768 rows
+Generating lock file 'dvc.lock'
+Updating lock file 'dvc.lock'
+
+Running stage 'validate':
+> aircast validate
+15:47:18 INFO    aircast.data.ingest: loaded 420768 raw rows from 12 files
+15:47:18 WARNING aircast.data.validate: validation check suspicious_values failed: {"counts": {"PM2.5": 1, "PM10": 3, "O3": 18}, "action": "set to missing during preprocessing"}
+15:47:18 WARNING aircast.data.validate: validation check PM2.5_gaps_over_24h failed: {"long_gaps_by_station": {"Aotizhongxin": 4, "Changping": 4, "Dingling": 4, "Dongsi": 6, "Guanyuan": 4, "Gucheng": 2, "Huairou": 5, "Nongzhanguan": 1, "Shunyi": 5, "Wanshouxigong": 2}, "longest_gap_hours": 343}
+15:47:18 INFO    aircast.cli: validation PASSED_WITH_WARNINGS: 10 checks, errors=[], warnings=['suspicious_values', 'PM2.5_gaps_over_24h'] (report: /Users/macbook/Desktop/MLOps/reports/validation/raw_validation.json)
+Updating lock file 'dvc.lock'
+
+Running stage 'preprocess':
+> aircast preprocess
+15:47:19 INFO    aircast.data.ingest: loaded 420768 raw rows from 12 files
+15:47:19 WARNING aircast.data.validate: validation check suspicious_values failed: {"counts": {"PM2.5": 1, "PM10": 3, "O3": 18}, "action": "set to missing during preprocessing"}
+15:47:19 WARNING aircast.data.validate: validation check PM2.5_gaps_over_24h failed: {"long_gaps_by_station": {"Aotizhongxin": 4, "Changping": 4, "Dingling": 4, "Dongsi": 6, "Guanyuan": 4, "Gucheng": 2, "Huairou": 5, "Nongzhanguan": 1, "Shunyi": 5, "Wanshouxigong": 2}, "longest_gap_hours": 343}
+15:47:19 INFO    aircast.data.preprocess: suspicious values set to missing: {'PM2.5': 1, 'PM10': 3, 'O3': 18}
+15:47:19 INFO    aircast.cli: clean data written to /Users/macbook/Desktop/MLOps/data/interim/clean.parquet
+Updating lock file 'dvc.lock'
+
+Running stage 'train':
+> aircast train
+15:47:22 INFO    aircast.models.train: rows: train=153293 validation=101639 test=50818
+15:47:22 INFO    aircast.models.train: baseline persistence  val MAE=56.65
+15:47:22 INFO    aircast.models.train: baseline climatology  val MAE=56.35
+15:47:29 INFO    aircast.models.train: model ridge          val MAE=37.69 skill=0.335 (7s) params={'alpha': 100.0}
+15:48:22 INFO    aircast.models.train: model random_forest  val MAE=34.37 skill=0.393 (53s) params={'n_estimators': 150, 'max_depth': 18, 'min_samples_leaf': 10, 'max_features': 0.3, 'max_samples': 0.3}
+15:51:44 INFO    aircast.models.train: model hist_gb        val MAE=32.68 skill=0.423 (201s) params={'learning_rate': 0.05, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.0}
+15:54:21 INFO    aircast.models.train: model hist_gb_mae    val MAE=32.70 skill=0.423 (156s) params={'loss': 'absolute_error', 'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.1}
+15:54:21 INFO    aircast.models.train: selected hist_gb (validation MAE 32.68)
+15:54:29 INFO    aircast.models.train: TEST (touched once): MAE=37.00 skill=0.399
+/Users/macbook/Desktop/MLOps/.venv/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/11/29 15:54:30 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+15:54:30 INFO    aircast.models.registry: logged MLflow run 3976915488704a80b6e5e3f992da0e7e (experiment aircast-pm25-24h)
+Registered model 'aircast-pm25' already exists. Creating a new version of this model...
+Created version '2' of model 'aircast-pm25'.
+15:54:31 INFO    aircast.models.registry: registered aircast-pm25 version 2 (alias challenger)
+15:54:31 WARNING aircast.cli: version 2 stays challenger: ['MAE 37.00 not better than required 36.26']
+Updating lock file 'dvc.lock'
+Use `dvc push` to send your updates to remote storage.
+repro exit code: 0
