@@ -83,6 +83,20 @@ monitoring_runs = Table(
     Column("summary_json", Text, nullable=False),
 )
 
+# One row per retraining attempt (written by the retraining pipeline, step I).
+retraining_events = Table(
+    "retraining_events",
+    metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("started_at", DateTime, nullable=False),
+    Column("finished_at", DateTime),
+    Column("trigger", String(64), nullable=False),
+    Column("champion_version_before", String(16)),
+    Column("candidate_version", String(16)),
+    Column("decision", String(32), nullable=False),  # promoted | kept_champion | rejected | failed
+    Column("details_json", Text, nullable=False),
+)
+
 
 class PredictionStore:
     def __init__(self, url: str) -> None:
@@ -157,6 +171,11 @@ class PredictionStore:
     def read_monitoring_runs(self) -> pd.DataFrame:
         with self.engine.connect() as conn:
             return pd.read_sql(select(monitoring_runs).order_by(monitoring_runs.c.month), conn)
+
+    def read_retraining_events(self) -> pd.DataFrame:
+        with self.engine.connect() as conn:
+            q = select(retraining_events).order_by(retraining_events.c.started_at.desc())
+            return pd.read_sql(q, conn)
 
     def count_predictions(self) -> int:
         with self.engine.connect() as conn:

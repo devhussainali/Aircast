@@ -216,6 +216,23 @@ def _cmd_simulate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dashboard(args: argparse.Namespace) -> int:
+    """Run the Streamlit dashboard (works for editable and installed packages alike)."""
+    import importlib.util
+    import subprocess
+
+    # Locate the page WITHOUT importing it (importing a Streamlit script executes it).
+    spec = importlib.util.find_spec("aircast.dashboard.app")
+    if spec is None or spec.origin is None:
+        raise SystemExit("dashboard module not found; install the 'dashboard' extra")
+    cmd = [
+        sys.executable, "-m", "streamlit", "run", spec.origin,
+        "--server.address", args.host, "--server.port", str(args.port),
+        "--server.headless", "true", "--browser.gatherUsageStats", "false",
+    ]  # fmt: skip
+    return subprocess.call(cmd)
+
+
 def _cmd_serve(args: argparse.Namespace) -> int:
     import uvicorn
 
@@ -237,6 +254,7 @@ COMMANDS: dict[str, tuple[str, Callable[[argparse.Namespace], int]]] = {
     "train": ("Train, log to MLflow, register and (if allowed) promote the best model", _cmd_train),
     "models": ("Registry: list | info | promote | rollback", _cmd_models),
     "serve": ("Run the prediction API (FastAPI + uvicorn)", _cmd_serve),
+    "dashboard": ("Run the Streamlit dashboard", _cmd_dashboard),
     "replay": ("Send one replay month through the live API (+ ground truth)", _cmd_replay),
     "monitor": ("Drift + performance monitoring report for one month", _cmd_monitor),
     "calibrate-drift": ("Measure normal seasonal drift on the test period", _cmd_calibrate_drift),
@@ -273,6 +291,9 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "serve":
             p.add_argument("--host", default="127.0.0.1")
             p.add_argument("--port", type=int, default=8000)
+        if name == "dashboard":
+            p.add_argument("--host", default="127.0.0.1")
+            p.add_argument("--port", type=int, default=8501)
         if name == "models":
             p.add_argument("action", choices=["list", "info", "promote", "rollback"])
             p.add_argument("--alias", default="champion", help="for `info`")

@@ -60,6 +60,8 @@ ignore = ["PLR0913", "PLR2004", "N803", "N806"]  # N80x: X is the sklearn conven
 "src/aircast/cli.py" = ["PLC0415"]
 # FastAPI app factory: route functions are defined inside create_app (closure over deps).
 "src/aircast/serving/app.py" = ["PLR0915"]
+# Streamlit page: long user-facing strings and typographic dashes are intentional.
+"src/aircast/dashboard/app.py" = ["E501", "RUF001"]
 "tests/**" = ["PLR2004", "S101"]
 
 [tool.mypy]

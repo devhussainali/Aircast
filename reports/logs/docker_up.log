@@ -1,141 +1,356 @@
-docker compose up -d --build mlflow api
+docker compose up -d --build mlflow api dashboard
+ Image aircast:local Building 
  Image aircast:local Building 
  Image aircast:local Building 
 #1 [internal] load local bake definitions
-#1 reading from stdin 1.17kB done
+#1 reading from stdin 1.73kB done
 #1 DONE 0.0s
 
-#2 [api internal] load build definition from Dockerfile
-#2 transferring dockerfile: 2.96kB done
+#2 [dashboard internal] load build definition from Dockerfile
+#2 transferring dockerfile: 3.00kB done
 #2 DONE 0.0s
 
-#3 [auth] docker/dockerfile:pull token for registry-1.docker.io
-#3 DONE 0.0s
+#3 [mlflow] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 ...
 
-#4 [mlflow] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
-#4 DONE 1.9s
+#4 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#4 DONE 0.0s
 
-#5 [api] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+#3 [mlflow] resolve image config for docker-image://docker.io/docker/dockerfile:1.7
+#3 DONE 2.5s
+
+#5 [dashboard] docker-image://docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
 #5 resolve docker.io/docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e 0.0s done
 #5 CACHED
 
-#6 [mlflow internal] load build definition from Dockerfile
-#6 transferring dockerfile: 2.96kB done
+#6 [api internal] load build definition from Dockerfile
+#6 transferring dockerfile: 3.00kB done
 #6 DONE 0.0s
 
-#7 [api internal] load build definition from Dockerfile
-#7 transferring dockerfile: 2.96kB done
+#7 [mlflow internal] load build definition from Dockerfile
+#7 transferring dockerfile: 3.00kB done
 #7 DONE 0.0s
 
-#8 [mlflow internal] load metadata for docker.io/library/python:3.12-slim
-#8 ...
+#8 [dashboard internal] load build definition from Dockerfile
+#8 transferring dockerfile: 3.00kB done
+#8 DONE 0.0s
 
-#9 [auth] library/python:pull token for registry-1.docker.io
-#9 DONE 0.0s
+#9 [dashboard internal] load metadata for docker.io/library/python:3.12-slim
+#9 ...
 
-#8 [api internal] load metadata for docker.io/library/python:3.12-slim
-#8 ...
+#10 [auth] library/python:pull token for registry-1.docker.io
+#10 DONE 0.0s
 
-#10 [api internal] load metadata for ghcr.io/astral-sh/uv:0.13.10
-#10 DONE 1.3s
+#11 [dashboard internal] load metadata for ghcr.io/astral-sh/uv:0.13.10
+#11 DONE 1.6s
 
-#8 [api internal] load metadata for docker.io/library/python:3.12-slim
-#8 DONE 1.4s
-
-#11 [mlflow internal] load .dockerignore
-#11 transferring context: 305B done
-#11 DONE 0.0s
+#9 [dashboard internal] load metadata for docker.io/library/python:3.12-slim
+#9 DONE 1.5s
 
 #12 [api internal] load .dockerignore
-#12 transferring context: 305B done
-#12 DONE 0.0s
+#12 transferring context:
+#12 transferring context: 305B 0.0s done
+#12 DONE 0.1s
 
-#13 [mlflow builder 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
-#13 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
-#13 DONE 0.0s
+#13 [mlflow internal] load .dockerignore
+#13 transferring context: 305B 0.0s done
+#13 DONE 0.1s
 
-#14 [mlflow uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
-#14 resolve ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.0s done
-#14 DONE 0.0s
+#14 [dashboard internal] load .dockerignore
+#14 transferring context: 305B done
+#14 DONE 0.1s
 
-#15 [api internal] load build context
-#15 transferring context: 1.63kB done
-#15 DONE 0.0s
+#15 [api builder 1/7] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#15 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#15 CACHED
 
-#16 [mlflow internal] load build context
-#16 transferring context: 1.63kB done
+#16 [dashboard uv 1/1] FROM ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f
+#16 resolve ghcr.io/astral-sh/uv:0.13.10@sha256:a3ea1357342c1a4bf9a0c53a3deb1b55379aefa037338d8113d5771efa01774f 0.0s done
 #16 DONE 0.0s
 
-#17 [mlflow runtime 4/6] COPY --from=builder --chown=aircast:aircast /app/.venv /app/.venv
-#17 CACHED
+#17 [api internal] load build context
+#17 transferring context: 491.55kB 0.1s done
+#17 DONE 0.1s
 
-#18 [mlflow runtime 5/6] COPY --chown=aircast:aircast configs ./configs
-#18 CACHED
+#18 [mlflow internal] load build context
+#18 transferring context: 491.55kB 0.1s done
+#18 DONE 0.1s
 
-#19 [mlflow builder 7/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --no-editable
+#19 [mlflow builder 2/7] COPY --from=uv /uv /bin/uv
 #19 CACHED
 
-#20 [mlflow builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --no-install-project
+#20 [mlflow builder 3/7] WORKDIR /app
 #20 CACHED
 
-#21 [mlflow builder 6/7] COPY src ./src
-#21 CACHED
+#21 [dashboard internal] load build context
+#21 transferring context: 578.42kB 0.0s done
+#21 DONE 0.1s
 
-#22 [mlflow builder 2/7] COPY --from=uv /uv /bin/uv
-#22 CACHED
+#22 [dashboard builder 4/7] COPY pyproject.toml uv.lock README.md ./
+#22 DONE 0.1s
 
-#23 [mlflow runtime 3/6] WORKDIR /app
-#23 CACHED
+#23 [dashboard builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-install-project
+#23 ...
 
-#24 [mlflow builder 3/7] WORKDIR /app
-#24 CACHED
+#24 [mlflow runtime 2/6] RUN groupadd --system --gid 10001 aircast  && useradd --system --uid 10001 --gid aircast --home-dir /app --shell /usr/sbin/nologin aircast
+#24 0.281 useradd warning: aircast's uid 10001 is greater than SYS_UID_MAX 999
+#24 DONE 0.3s
 
-#25 [mlflow runtime 2/6] RUN groupadd --system --gid 10001 aircast  && useradd --system --uid 10001 --gid aircast --home-dir /app --shell /usr/sbin/nologin aircast
-#25 CACHED
+#25 [dashboard runtime 3/6] WORKDIR /app
+#25 DONE 0.0s
 
-#26 [mlflow builder 4/7] COPY pyproject.toml uv.lock README.md ./
-#26 CACHED
+#23 [dashboard builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-install-project
+#23 0.198 Using CPython 3.12.16 interpreter at: /usr/local/bin/python3
+#23 0.198 Creating virtual environment at: .venv
+#23 0.206 Resolved 219 packages in 2ms
+#23 0.912 Downloading pandas (11.2MiB)
+#23 0.913 Downloading pydeck (10.9MiB)
+#23 0.914 Downloading streamlit (10.7MiB)
+#23 52.12  Downloaded streamlit
+#23 53.74  Downloaded pandas
+#23 53.95  Downloaded pydeck
+#23 53.95 Prepared 11 packages in 53.72s
+#23 56.19 Installed 110 packages in 2.23s
+#23 60.69 Bytecode compiled 9473 files in 4.50s
+#23 60.69  + aiohappyeyeballs==2.7.1
+#23 60.69  + aiohttp==3.14.5
+#23 60.69  + aiosignal==1.4.0
+#23 60.69  + alembic==1.20.1
+#23 60.69  + altair==6.3.0
+#23 60.69  + annotated-doc==0.0.7
+#23 60.69  + annotated-types==0.8.0
+#23 60.69  + anyio==4.16.0
+#23 60.69  + attrs==26.1.0
+#23 60.69  + blinker==1.9.0
+#23 60.69  + cachetools==7.3.4
+#23 60.69  + certifi==2026.11.20
+#23 60.69  + cffi==2.1.1
+#23 60.69  + charset-normalizer==3.5.3
+#23 60.69  + click==8.5.1
+#23 60.69  + cloudpickle==3.1.3
+#23 60.69  + contourpy==1.4.0
+#23 60.69  + cryptography==50.0.2
+#23 60.69  + cycler==0.12.1
+#23 60.69  + databricks-sdk==0.171.0
+#23 60.69  + docker==7.2.0
+#23 60.69  + fastapi==0.165.0
+#23 60.70  + flask==3.1.3
+#23 60.70  + flask-cors==6.0.5
+#23 60.70  + fonttools==4.69.1
+#23 60.70  + frozenlist==1.8.0
+#23 60.70  + gitdb==4.0.12
+#23 60.70  + gitpython==3.2.1
+#23 60.70  + google-auth==2.63.1
+#23 60.70  + graphene==3.4.3
+#23 60.70  + graphql-core==3.2.14
+#23 60.70  + graphql-relay==3.2.0
+#23 60.70  + gunicorn==26.2.0
+#23 60.70  + h11==0.16.0
+#23 60.70  + httpcore==1.0.9
+#23 60.70  + httptools==0.9.0
+#23 60.70  + httpx==0.29.0
+#23 60.70  + huey==3.5.4
+#23 60.70  + idna==3.20
+#23 60.70  + importlib-metadata==10.2.0
+#23 60.70  + itsdangerous==2.2.0
+#23 60.70  + jinja2==3.1.6
+#23 60.70  + joblib==1.6.0
+#23 60.70  + jsonschema==4.26.0
+#23 60.70  + jsonschema-specifications==2025.9.1
+#23 60.70  + kiwisolver==1.5.1
+#23 60.70  + lazy-importer==0.1.0
+#23 60.70  + mako==1.4.3
+#23 60.70  + markupsafe==3.0.4
+#23 60.70  + matplotlib==3.11.2
+#23 60.70  + mlflow==3.18.0
+#23 60.70  + mlflow-skinny==3.18.0
+#23 60.70  + mlflow-tracing==3.18.0
+#23 60.70  + multidict==7.2.1
+#23 60.70  + mypy-extensions==1.2.0
+#23 60.70  + narwhals==2.29.0
+#23 60.70  + numpy==2.5.5
+#23 60.70  + opentelemetry-api==1.45.2
+#23 60.70  + opentelemetry-proto==1.45.2
+#23 60.70  + opentelemetry-sdk==1.45.2
+#23 60.70  + opentelemetry-semantic-conventions==0.66b2
+#23 60.70  + packaging==26.4
+#23 60.70  + pandas==2.3.3
+#23 60.70  + pandera==0.36.0
+#23 60.70  + pillow==13.0.0
+#23 60.70  + prettytable==3.19.0
+#23 60.70  + propcache==0.5.4
+#23 60.70  + protobuf==7.36.2
+#23 60.70  + pyarrow==26.0.1
+#23 60.70  + pyasn1==0.6.5
+#23 60.70  + pyasn1-modules==0.4.2
+#23 60.70  + pycparser==3.12
+#23 60.70  + pydantic==2.14.4
+#23 60.70  + pydantic-core==2.50.5
+#23 60.70  + pydantic-settings==2.16.3
+#23 60.70  + pydeck==0.9.3
+#23 60.70  + pyparsing==3.3.3
+#23 60.70  + python-dateutil==2.9.0.post0
+#23 60.70  + python-dotenv==1.2.4
+#23 60.70  + python-multipart==0.0.34
+#23 60.70  + pytz==2026.6
+#23 60.70  + pyyaml==6.0.4
+#23 60.70  + referencing==0.37.0
+#23 60.70  + requests==2.34.2
+#23 60.70  + rpds-py==2026.9.1
+#23 60.70  + scikit-learn==1.9.1
+#23 60.70  + scipy==1.18.1
+#23 60.70  + six==1.17.0
+#23 60.70  + skops==0.16.0
+#23 60.70  + smmap==5.0.3
+#23 60.70  + sqlalchemy==2.1.9
+#23 60.70  + sqlparse==0.6.1
+#23 60.70  + starlette==1.10.0
+#23 60.70  + streamlit==1.67.0
+#23 60.70  + threadpoolctl==3.8.0
+#23 60.70  + typeguard==4.6.1
+#23 60.70  + typing-extensions==4.16.0
+#23 60.70  + typing-inspect==0.9.0
+#23 60.70  + typing-inspection==0.4.5
+#23 60.70  + tzdata==2026.6
+#23 60.70  + urllib3==2.8.0
+#23 60.70  + uvicorn==0.55.0
+#23 60.70  + uvloop==0.23.0
+#23 60.70  + watchdog==7.1.1
+#23 60.70  + watchfiles==1.3.0
+#23 60.70  + wcwidth==0.9.5
+#23 60.70  + websockets==17.4
+#23 60.70  + werkzeug==3.1.9
+#23 60.70  + yarl==1.25.1
+#23 60.70  + zipp==4.1.2
+#23 DONE 61.4s
 
-#27 [mlflow runtime 6/6] RUN mkdir -p /app/state /app/data/raw /app/data/interim /app/reports /mlflow/artifacts  && chown -R aircast:aircast /app/state /app/data /app/reports /mlflow
-#27 CACHED
+#26 [dashboard builder 6/7] COPY src ./src
+#26 DONE 0.2s
 
-#28 [mlflow] exporting to image
-#28 exporting layers done
-#28 exporting manifest sha256:23a3310af4d3103f1c35355c6205aa12597a48daad7385025770e18b6884bbb5 done
-#28 exporting config sha256:26d8cd81c5556f5176c8237d719a6fedaf3d6cc1ffc85c25c735212c449720be 0.0s done
-#28 exporting attestation manifest sha256:a668eb00732b6b878dfdaee74648afeafdcaa311a706d1c3c090c20864cd64da
-#28 exporting attestation manifest sha256:a668eb00732b6b878dfdaee74648afeafdcaa311a706d1c3c090c20864cd64da 0.0s done
-#28 exporting manifest list sha256:dcb235e04db3c9a777cc6cad647cf706cf886a7a2fc2d99a236c36414c142be3 0.0s done
-#28 naming to docker.io/library/aircast:local done
-#28 unpacking to docker.io/library/aircast:local done
-#28 DONE 0.1s
+#27 [api builder 7/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-editable
+#27 0.216 Resolved 219 packages in 2ms
+#27 0.223    Building aircast @ file:///app
+#27 1.402       Built aircast @ file:///app
+#27 1.408 Prepared 1 package in 1.18s
+#27 1.413 Installed 1 package in 4ms
+#27 1.602 Bytecode compiled 9504 files in 189ms
+#27 1.602  + aircast==0.1.0 (from file:///app)
+#27 DONE 1.7s
 
-#29 [api] exporting to image
-#29 exporting layers done
-#29 exporting manifest sha256:39bc239120f43f472b2b976c66b0e9e971c4651bc59ef02f9fd80676db6f3640 done
-#29 exporting config sha256:ab1fb765568973d83154f7274d06fdb06622560c9c5a80339a08f0077f0c925c done
-#29 exporting attestation manifest sha256:8ef1ec2c4dc1a9062064f81ba105f6f1e6fc175396718081f06057f71bb1408d 0.0s done
-#29 exporting manifest list sha256:fa4c4f42c7c8fd8c2df3d7d908c5e3eaf767cdc1b665d7614ac31aad27088b1d 0.0s done
-#29 naming to docker.io/library/aircast:local done
-#29 unpacking to docker.io/library/aircast:local done
-#29 DONE 0.1s
+#28 [dashboard builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-install-project
+#28 CACHED
 
-#30 [api] resolving provenance for metadata file
-#30 DONE 0.0s
+#29 [dashboard builder 6/7] COPY src ./src
+#29 CACHED
 
-#31 [mlflow] resolving provenance for metadata file
-#31 DONE 0.0s
+#30 [dashboard builder 4/7] COPY pyproject.toml uv.lock README.md ./
+#30 CACHED
+
+#31 [dashboard builder 7/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-editable
+#31 CACHED
+
+#32 [api builder 5/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-install-project
+#32 CACHED
+
+#33 [api builder 4/7] COPY pyproject.toml uv.lock README.md ./
+#33 CACHED
+
+#34 [api builder 6/7] COPY src ./src
+#34 CACHED
+
+#35 [api builder 7/7] RUN --mount=type=cache,target=/root/.cache/uv     uv sync --locked --no-dev --extra api --extra dashboard --no-editable
+#35 CACHED
+
+#36 [api runtime 4/6] COPY --from=builder --chown=aircast:aircast /app/.venv /app/.venv
+#36 CANCELED
+
+#37 [dashboard runtime 4/6] COPY --from=builder --chown=aircast:aircast /app/.venv /app/.venv
+#37 CANCELED
+
+#38 [dashboard runtime 4/6] COPY --from=builder --chown=aircast:aircast /app/.venv /app/.venv
+#38 DONE 5.5s
+
+#39 [mlflow runtime 5/6] COPY --chown=aircast:aircast configs ./configs
+#39 DONE 0.1s
+
+#40 [api runtime 6/6] RUN mkdir -p /app/state /app/data/raw /app/data/interim /app/reports /mlflow/artifacts  && chown -R aircast:aircast /app/state /app/data /app/reports /mlflow
+#40 DONE 0.2s
+
+#41 [dashboard] exporting to image
+#41 exporting layers
+#41 ...
+
+#42 [mlflow] exporting to image
+#42 ...
+
+#43 [api] exporting to image
+#43 exporting layers 21.2s done
+#43 exporting manifest sha256:76185cf7c628a71e132dcc3c6d6727eb9e37c43393bc4b851fe0d4aae50660f1
+#43 exporting manifest sha256:76185cf7c628a71e132dcc3c6d6727eb9e37c43393bc4b851fe0d4aae50660f1 0.0s done
+#43 exporting config sha256:e299a145f39b69789a340f68d0171b4356e93ada93b06c92b10bcd92a3808f0f 0.0s done
+#43 exporting attestation manifest sha256:141a48a33eee6dfad47583d052fc805218ce97ffcfca09eecf1bd71ebe145a9e
+#43 ...
+
+#42 [mlflow] exporting to image
+#42 exporting layers 21.2s done
+#42 exporting manifest sha256:d71943673eddee0bd02e0b6c388f0b690fd70db7e6110fbc84bb2ce71e783e63 0.0s done
+#42 exporting config sha256:d41b544576dd0ede47f623b328e8b35c014fdf1291ab492db161e088873bb29d 0.0s done
+#42 exporting attestation manifest sha256:9496268f1c60008fe72099d8b1e8520fdd80ae9573ebf2046bca65d84e336b2a 0.0s done
+#42 exporting manifest list sha256:a4fc7c09eddc1847150da2d292ce7998ddef42d6560bded8ef25a8e2ce3bdbdb
+#42 exporting manifest list sha256:a4fc7c09eddc1847150da2d292ce7998ddef42d6560bded8ef25a8e2ce3bdbdb 0.0s done
+#42 naming to docker.io/library/aircast:local done
+#42 unpacking to docker.io/library/aircast:local
+#42 ...
+
+#41 [dashboard] exporting to image
+#41 exporting layers 21.2s done
+#41 exporting manifest sha256:4b88a08afd9b91bdafc5f82153e9282d8a4684badd17c9e2345c1d693275cc9e 0.0s done
+#41 exporting config sha256:b49b06e959be390cc9318b45f194d4e6bc31044ddb74b68efc5db919eafc3453 0.0s done
+#41 exporting attestation manifest sha256:60d329da4efd0195aa06bc40c582f664044e3caaa840429889e7365667133fdd 0.0s done
+#41 exporting manifest list sha256:ca065ae23e82b7e0c8d3a1929b8c153c3fb003b6b58ee09a9250cb0ca81e3147 0.0s done
+#41 naming to docker.io/library/aircast:local done
+#41 ...
+
+#43 [api] exporting to image
+#43 exporting attestation manifest sha256:141a48a33eee6dfad47583d052fc805218ce97ffcfca09eecf1bd71ebe145a9e 0.0s done
+#43 exporting manifest list sha256:8a727254dc670610f14bc4c70a838e9d3474dcd9122688b21c6fae5dd1c9465f 0.0s done
+#43 naming to docker.io/library/aircast:local done
+#43 ...
+
+#41 [dashboard] exporting to image
+#41 unpacking to docker.io/library/aircast:local 10.3s done
+#41 DONE 31.7s
+
+#42 [mlflow] exporting to image
+#42 unpacking to docker.io/library/aircast:local 10.3s done
+#42 DONE 31.7s
+
+#43 [api] exporting to image
+#43 unpacking to docker.io/library/aircast:local 10.3s done
+#43 DONE 31.7s
+
+#44 [dashboard] resolving provenance for metadata file
+#44 DONE 0.0s
+
+#45 [api] resolving provenance for metadata file
+#45 DONE 0.0s
+
+#46 [mlflow] resolving provenance for metadata file
+#46 DONE 0.0s
  Image aircast:local Built 
  Image aircast:local Built 
- Network aircast_default Creating 
- Network aircast_default Created 
- Container aircast-mlflow-1 Creating 
- Container aircast-mlflow-1 Created 
- Container aircast-api-1 Creating 
- Container aircast-api-1 Created 
+ Image aircast:local Built 
+ Container aircast-mlflow-1 Recreate 
+ Container aircast-mlflow-1 Recreated 
+ Container aircast-api-1 Recreate 
+ Container aircast-api-1 Recreated 
+ Container aircast-dashboard-1 Creating 
+ Container aircast-dashboard-1 Created 
  Container aircast-mlflow-1 Starting 
  Container aircast-mlflow-1 Started 
  Container aircast-mlflow-1 Waiting 
  Container aircast-mlflow-1 Healthy 
  Container aircast-api-1 Starting 
  Container aircast-api-1 Started 
+ Container aircast-dashboard-1 Starting 
+ Container aircast-dashboard-1 Started 

@@ -94,7 +94,16 @@ class Replayer:
             columns={OBSERVED_TARGET: "pm25"}
         )
 
-    def _request(self, station: str, issued: pd.Timestamp) -> dict[str, Any] | None:
+    def stations(self) -> list[str]:
+        return sorted(self._obs)
+
+    def measured(self, station: str, ts: pd.Timestamp) -> float | None:
+        """The real measured PM2.5 at ``ts`` (None if the sensor had no measurement)."""
+        t = self._truth
+        hit = t[(t["station"] == station) & (t["timestamp"] == ts)]["pm25"]
+        return None if hit.empty or pd.isna(hit.iloc[0]) else float(hit.iloc[0])
+
+    def build_request(self, station: str, issued: pd.Timestamp) -> dict[str, Any] | None:
         key = (station, issued)
         if key not in self._proxy.index:
             return None
@@ -161,7 +170,7 @@ class Replayer:
                 raise RuntimeError(f"API not ready: {health.status_code} {health.text[:200]}")
             for issued in issue_times:
                 for station in sorted(self._obs):
-                    req = self._request(station, issued)
+                    req = self.build_request(station, issued)
                     if req is None:
                         result.skipped_no_forecast += 1
                         continue

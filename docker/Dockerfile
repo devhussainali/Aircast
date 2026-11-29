@@ -22,12 +22,12 @@ WORKDIR /app
 # 1) Dependencies only (this layer is cached until pyproject.toml / uv.lock change).
 COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --extra api --no-install-project
+    uv sync --locked --no-dev --extra api --extra dashboard --no-install-project
 
 # 2) Our package, installed non-editable (a real copy, no .pth path tricks).
 COPY src ./src
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --locked --no-dev --extra api --no-editable
+    uv sync --locked --no-dev --extra api --extra dashboard --no-editable
 
 # ---------------------------------------------------------------- runtime
 FROM python:${PYTHON_VERSION}-slim AS runtime
@@ -62,7 +62,7 @@ RUN mkdir -p /app/state /app/data/raw /app/data/interim /app/reports /mlflow/art
  && chown -R aircast:aircast /app/state /app/data /app/reports /mlflow
 
 USER aircast
-EXPOSE 8000 5000
+EXPOSE 8000 5000 8501
 
 # Healthy only when /health returns 200 (i.e. an approved model is loaded).
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=3 \

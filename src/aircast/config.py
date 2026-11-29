@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     admin_token: SecretStr | None = None
     # How often (seconds) the API re-checks which version holds the champion alias. 0 = never.
     model_refresh_seconds: int = 60
+    # Where the dashboard finds the prediction API.
+    api_url: str = "http://127.0.0.1:8000"
     log_level: str = "INFO"
     log_format: str = "text"  # "text" for humans, "json" for containers/log shippers
 

@@ -1,0 +1,22 @@
+   Building aircast @ file:///Users/macbook/Desktop/MLOps
+      Built aircast @ file:///Users/macbook/Desktop/MLOps
+Uninstalled 1 package in 1ms
+Installed 1 package in 2ms
+2026-11-29 17:22:43.372 Uvicorn server started on :::8501
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8501
+  Network URL: http://192.168.100.113:8501
+  External URL: http://39.62.30.233:8501
+
+/Users/macbook/Desktop/MLOps/src/aircast/dashboard/app.py:145: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  min_value=lo.date(), max_value=(hi - pd.Timedelta(days=1)).date())  # fmt: skip
+/Users/macbook/Desktop/MLOps/src/aircast/dashboard/app.py:147: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  issued = pd.Timestamp(day) + pd.Timedelta(hours=hour)
+/Users/macbook/Desktop/MLOps/src/aircast/dashboard/app.py:145: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  min_value=lo.date(), max_value=(hi - pd.Timedelta(days=1)).date())  # fmt: skip
+/Users/macbook/Desktop/MLOps/src/aircast/dashboard/app.py:147: DeprecationWarning: The 'generic' unit for NumPy timedelta is deprecated, and will raise an error in the future. This includes implicit conversion of bare integers (e.g. `+ 1`). Please use a specific unit instead.
+  issued = pd.Timestamp(day) + pd.Timedelta(hours=hour)
+  Stopping...
+  Stopping...

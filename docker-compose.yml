@@ -67,6 +67,29 @@ services:
     restart: unless-stopped
     # healthcheck: defined in the Dockerfile (GET /health must return 200)
 
+  dashboard:
+    <<: *aircast-image
+    command: ["aircast", "dashboard", "--host", "0.0.0.0", "--port", "8501"]
+    depends_on:
+      mlflow:
+        condition: service_healthy
+      api:
+        condition: service_started
+    environment:
+      AIRCAST_API_URL: http://api:8000
+      AIRCAST_MLFLOW_TRACKING_URI: http://mlflow:5000
+      AIRCAST_DATABASE_URL: sqlite:////app/state/aircast.db
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - api-state:/app/state                 # the API's prediction/monitoring database
+      - ./data:/app/data:ro                   # real observations for the forecast form
+      - ./reports/monitoring:/app/reports/monitoring:ro   # Evidently HTML reports
+    healthcheck:
+      <<: *healthcheck-defaults
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+    restart: unless-stopped
+
   trainer:
     <<: *aircast-image
     profiles: ["train"]   # only runs when asked: `docker compose run --rm trainer`

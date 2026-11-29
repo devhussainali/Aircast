@@ -8,7 +8,7 @@ export PYTHONPATH := src
 
 .PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics serve \
 	docker-build docker-up docker-train docker-ps docker-logs docker-down \
-	calibrate-drift replay monitor simulate
+	calibrate-drift replay monitor simulate dashboard screenshots
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -77,6 +77,12 @@ metrics: ## Show current DVC-tracked metrics (and diff vs. last commit)
 serve: ## Run the prediction API at http://127.0.0.1:8000 (docs at /docs)
 	$(RUN) aircast serve
 
+dashboard: ## Streamlit dashboard at http://127.0.0.1:8501 (set AIRCAST_API_URL if not :8000)
+	$(RUN) aircast dashboard
+
+screenshots: ## Capture dashboard screenshots into docs/screenshots (dashboard must be running)
+	$(RUN) python scripts/capture_screenshots.py
+
 # ---------------------------------------------------------------- Monitoring
 API_URL ?= http://127.0.0.1:8000
 
@@ -101,8 +107,8 @@ export GIT_COMMIT GIT_DIRTY
 docker-build: ## Build the aircast image (records git commit in the image)
 	docker compose build
 
-docker-up: ## Start MLflow + API in Docker (http://127.0.0.1:8000, MLflow :5000)
-	docker compose up -d --build mlflow api
+docker-up: ## Start MLflow + API + dashboard in Docker (:8000 API, :5000 MLflow, :8501 dashboard)
+	docker compose up -d --build mlflow api dashboard
 
 docker-train: ## Train inside Docker; registers/promotes in the Docker MLflow
 	docker compose run --rm trainer
