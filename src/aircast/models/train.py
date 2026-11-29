@@ -152,10 +152,15 @@ def _git_commit() -> str | None:
     return _git("rev-parse", "HEAD")
 
 
+# Paths whose content determines the model. Generated reports and dvc.lock are excluded: DVC
+# rewrites them *during* a run, which would otherwise always mark the run as dirty.
+_CODE_PATHS = ("src", "configs", "pyproject.toml", "uv.lock", "dvc.yaml")
+
+
 def _git_dirty() -> bool | None:
-    """True if tracked code differs from the recorded commit (then the commit alone is not
+    """True if code/config differ from the recorded commit (then the commit alone is not
     enough to reproduce the model)."""
-    status = _git("status", "--porcelain", "--untracked-files=no")
+    status = _git("status", "--porcelain", "--untracked-files=no", "--", *_CODE_PATHS)
     return None if status is None else bool(status)
 
 

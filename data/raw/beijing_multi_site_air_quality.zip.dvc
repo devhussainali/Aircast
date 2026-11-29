@@ -1,0 +1,5 @@
+outs:
+- md5: 99b984f58bdf4feffd0769d30888721f
+  size: 8192212
+  hash: md5
+  path: beijing_multi_site_air_quality.zip

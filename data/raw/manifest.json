@@ -1,0 +1,71 @@
+{
+  "source": "Beijing Multi-Site Air Quality (UCI #501)",
+  "doi": "10.24432/C5RK5G",
+  "license": "CC BY 4.0",
+  "url": "https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip",
+  "sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+  "ingested_at": "2026-11-29T09:10:25.563186+00:00",
+  "files": [
+    {
+      "name": "PRSA_Data_Aotizhongxin_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "a94fbcfc71708b6ffdc033360163d91efb7f675e496f6b5860929aa96b96351b"
+    },
+    {
+      "name": "PRSA_Data_Changping_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "a2e21402a6d95fb7043f87959e6e3dcbecb957aac356a6f8028a85b047c772e7"
+    },
+    {
+      "name": "PRSA_Data_Dingling_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "3d8dff81f18a80d9f455876a785642bffe1e9b9924ec1e6b7ce8cca790432eeb"
+    },
+    {
+      "name": "PRSA_Data_Dongsi_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "9c0020214425e5ee2a64d42f97a1f632e1d8f6b53ad50edd85a686cc7999f27e"
+    },
+    {
+      "name": "PRSA_Data_Guanyuan_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "59390fee3b032597b387491f5230e7edb90a8558e30217ebd6d9befbe669fbf9"
+    },
+    {
+      "name": "PRSA_Data_Gucheng_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "10ae48801ea55869fee56a48b885fb1127859c130551888d71673f34216ba951"
+    },
+    {
+      "name": "PRSA_Data_Huairou_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "812dcbe848b3ba2c2d25731064797bff803c46eb0c602156a1fa044df136dc26"
+    },
+    {
+      "name": "PRSA_Data_Nongzhanguan_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "572cf87b65ef543cd55d3a711b28474def224a46b0ec3fc8add8aaf13b67a487"
+    },
+    {
+      "name": "PRSA_Data_Shunyi_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "520b59e4ead3b0cfe7f1ed673e30275de8441e999db6f413d5172d2277b8c15a"
+    },
+    {
+      "name": "PRSA_Data_Tiantan_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "0743e34799cf1ee36195b73321b91baa5625276532e7263c588f68cdef3b4daa"
+    },
+    {
+      "name": "PRSA_Data_Wanliu_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "0b1a6d754a07f0def2f55434ddfa3870dcd0063b7f766a6f66b6c11bb05a377a"
+    },
+    {
+      "name": "PRSA_Data_Wanshouxigong_20130301-20170228.csv",
+      "rows": 35064,
+      "sha256": "ab1d6a356d6997a45f6d657ad47de1e05a4a08d4a7015b38a329a90665ab74d0"
+    }
+  ],
+  "total_rows": 420768
+}

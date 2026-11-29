@@ -1,0 +1,72 @@
+# AirCast reproducible pipeline. `dvc repro` reruns only stages whose inputs changed;
+# `dvc dag` draws the graph. Stage commands are the same CLI used everywhere else.
+#
+# Inputs ("deps") = code + data a stage reads; "params" = the config keys it depends on;
+# "outs" = files it produces (cached and versioned by DVC, ignored by git).
+
+stages:
+  ingest:
+    cmd: aircast ingest
+    deps:
+      - data/raw/beijing_multi_site_air_quality.zip   # versioned with `dvc add`
+      - src/aircast/data/ingest.py
+    params:
+      - configs/data.yaml:
+          - source
+    outs:
+      - data/raw/csv
+      - data/raw/manifest.json:
+          cache: false
+
+  validate:
+    cmd: aircast validate
+    deps:
+      - data/raw/csv
+      - src/aircast/data/validate.py
+    params:
+      - configs/data.yaml:
+          - validation
+          - stations
+          - time
+    outs:
+      - reports/validation/raw_validation.json:
+          cache: false
+
+  preprocess:
+    cmd: aircast preprocess
+    deps:
+      - data/raw/csv
+      - src/aircast/data/preprocess.py
+      - src/aircast/data/validate.py
+    params:
+      - configs/data.yaml:
+          - preprocess
+          - validation
+    outs:
+      - data/interim/clean.parquet
+      - data/interim/preprocess_summary.json:
+          cache: false
+
+  # Side effect (by design): logs the run to MLflow and registers/promotes the model there.
+  train:
+    cmd: aircast train
+    deps:
+      - data/interim/clean.parquet
+      - src/aircast/features
+      - src/aircast/models
+    params:
+      - configs/data.yaml:
+          - split
+      - configs/features.yaml:
+      - configs/model.yaml:
+      - configs/registry.yaml:
+    outs:
+      - reports/evaluation/metadata.json:
+          cache: false
+      - reports/evaluation/experiments.csv:
+          cache: false
+      - reports/evaluation/experiments.json:
+          cache: false
+    metrics:
+      - reports/evaluation/metrics.json:
+          cache: false

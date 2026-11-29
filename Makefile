@@ -6,7 +6,7 @@ RUN := $(UV) run
 # editable install. Putting src/ on PYTHONPATH makes `import aircast` work regardless.
 export PYTHONPATH := src
 
-.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui
+.PHONY: help setup lint format typecheck test test-all data validate preprocess train models champion promote rollback mlflow-ui repro dag metrics
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -58,3 +58,13 @@ rollback: ## Roll the champion back to the previous champion
 
 mlflow-ui: ## Open the MLflow UI at http://127.0.0.1:5000 (local SQLite backend)
 	$(RUN) mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+
+repro: ## Reproduce the pipeline with DVC (reruns only changed stages)
+	$(RUN) dvc repro
+
+dag: ## Show the DVC pipeline graph
+	$(RUN) dvc dag
+
+metrics: ## Show current DVC-tracked metrics (and diff vs. last commit)
+	$(RUN) dvc metrics show
+	$(RUN) dvc metrics diff

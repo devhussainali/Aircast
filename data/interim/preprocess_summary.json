@@ -1,0 +1,22 @@
+{
+  "rows": 420768,
+  "stations": 12,
+  "start": "2013-03-01 00:00:00",
+  "end": "2017-02-28 23:00:00",
+  "missing_after_impute": {
+    "PM2.5": 4196,
+    "PM10": 2934,
+    "SO2": 4730,
+    "NO2": 6576,
+    "CO": 13501,
+    "O3": 6714,
+    "TEMP": 80,
+    "PRES": 76,
+    "DEWP": 80,
+    "RAIN": 72,
+    "WSPM": 48,
+    "wd": 97
+  },
+  "pm25_imputed_rows": 4544,
+  "pm25_observed_missing": 8740
+}
