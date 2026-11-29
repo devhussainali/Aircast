@@ -44,6 +44,7 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     AIRCAST_HOME=/app \
     AIRCAST_LOG_FORMAT=json \
+    AIRCAST_DATABASE_URL=sqlite:////app/state/aircast.db \
     AIRCAST_GIT_COMMIT=${GIT_COMMIT} \
     AIRCAST_GIT_DIRTY=${GIT_DIRTY} \
     MLFLOW_DISABLE_AGENT_HINT=1

@@ -1,0 +1,105 @@
+docker compose run --rm trainer
+ Container aircast-mlflow-1 Running 
+ Volume aircast_trainer-data Creating 
+ Volume aircast_trainer-reports Creating 
+ Volume aircast_trainer-data Created 
+ Volume aircast_trainer-reports Created 
+ Container aircast-mlflow-1 Waiting 
+ Container aircast-mlflow-1 Healthy 
+ Container aircast-trainer-run-e44c5ca91947 Creating 
+ Container aircast-trainer-run-e44c5ca91947 Created 
+{"ts": "2026-11-29T11:26:15.510330+00:00", "level": "INFO", "logger": "aircast.data.ingest", "msg": "reusing existing /app/data/raw/beijing_multi_site_air_quality.zip"}
+{"ts": "2026-11-29T11:26:15.525262+00:00", "level": "INFO", "logger": "aircast.data.ingest", "msg": "checksum verified (b04da438b2f3\u2026)"}
+{"ts": "2026-11-29T11:26:15.722684+00:00", "level": "INFO", "logger": "aircast.cli", "msg": "ingested 12 files, 420768 rows"}
+{"ts": "2026-11-29T11:26:16.935494+00:00", "level": "INFO", "logger": "aircast.data.ingest", "msg": "loaded 420768 raw rows from 12 files"}
+{"ts": "2026-11-29T11:26:17.217325+00:00", "level": "WARNING", "logger": "aircast.data.validate", "msg": "validation check suspicious_values failed: {\"counts\": {\"PM2.5\": 1, \"PM10\": 3, \"O3\": 18}, \"action\": \"set to missing during preprocessing\"}"}
+{"ts": "2026-11-29T11:26:17.217418+00:00", "level": "WARNING", "logger": "aircast.data.validate", "msg": "validation check PM2.5_gaps_over_24h failed: {\"long_gaps_by_station\": {\"Aotizhongxin\": 4, \"Changping\": 4, \"Dingling\": 4, \"Dongsi\": 6, \"Guanyuan\": 4, \"Gucheng\": 2, \"Huairou\": 5, \"Nongzhanguan\": 1, \"Shunyi\": 5, \"Wanshouxigong\": 2}, \"longest_gap_hours\": 343}"}
+{"ts": "2026-11-29T11:26:17.220721+00:00", "level": "INFO", "logger": "aircast.cli", "msg": "validation PASSED_WITH_WARNINGS: 10 checks, errors=[], warnings=['suspicious_values', 'PM2.5_gaps_over_24h'] (report: /app/reports/validation/raw_validation.json)"}
+{"ts": "2026-11-29T11:26:18.286187+00:00", "level": "INFO", "logger": "aircast.data.ingest", "msg": "loaded 420768 raw rows from 12 files"}
+{"ts": "2026-11-29T11:26:18.509419+00:00", "level": "WARNING", "logger": "aircast.data.validate", "msg": "validation check suspicious_values failed: {\"counts\": {\"PM2.5\": 1, \"PM10\": 3, \"O3\": 18}, \"action\": \"set to missing during preprocessing\"}"}
+{"ts": "2026-11-29T11:26:18.509504+00:00", "level": "WARNING", "logger": "aircast.data.validate", "msg": "validation check PM2.5_gaps_over_24h failed: {\"long_gaps_by_station\": {\"Aotizhongxin\": 4, \"Changping\": 4, \"Dingling\": 4, \"Dongsi\": 6, \"Guanyuan\": 4, \"Gucheng\": 2, \"Huairou\": 5, \"Nongzhanguan\": 1, \"Shunyi\": 5, \"Wanshouxigong\": 2}, \"longest_gap_hours\": 343}"}
+{"ts": "2026-11-29T11:26:18.843323+00:00", "level": "INFO", "logger": "aircast.data.preprocess", "msg": "suspicious values set to missing: {'PM2.5': 1, 'PM10': 3, 'O3': 18}"}
+{"ts": "2026-11-29T11:26:19.167157+00:00", "level": "INFO", "logger": "aircast.cli", "msg": "clean data written to /app/data/interim/clean.parquet"}
+{"ts": "2026-11-29T11:26:22.412167+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "rows: train=153293 validation=101639 test=50818"}
+{"ts": "2026-11-29T11:26:22.478858+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "baseline persistence  val MAE=56.65"}
+{"ts": "2026-11-29T11:26:22.561006+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "baseline climatology  val MAE=56.35"}
+{"ts": "2026-11-29T11:26:36.422922+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "model ridge          val MAE=37.69 skill=0.335 (14s) params={'alpha': 100.0}"}
+{"ts": "2026-11-29T11:27:36.943329+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "model random_forest  val MAE=34.37 skill=0.393 (60s) params={'n_estimators': 150, 'max_depth': 18, 'min_samples_leaf': 10, 'max_features': 0.3, 'max_samples': 0.3}"}
+{"ts": "2026-11-29T11:31:59.514644+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "model hist_gb        val MAE=32.68 skill=0.423 (262s) params={'learning_rate': 0.05, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.0}"}
+{"ts": "2026-11-29T11:34:27.540703+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "model hist_gb_mae    val MAE=32.70 skill=0.423 (147s) params={'loss': 'absolute_error', 'learning_rate': 0.03, 'max_iter': 300, 'max_leaf_nodes': 15, 'min_samples_leaf': 40, 'l2_regularization': 0.1}"}
+{"ts": "2026-11-29T11:34:27.541143+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "selected hist_gb (validation MAE 32.68)"}
+{"ts": "2026-11-29T11:34:35.714927+00:00", "level": "INFO", "logger": "aircast.models.train", "msg": "TEST (touched once): MAE=37.00 skill=0.399"}
+2026/11/29 11:34:35 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git SHA is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/29 11:34:35 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git branch is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+2026/11/29 11:34:35 WARNING mlflow.utils.git_utils: Failed to import Git (the Git executable is probably not on your PATH), so Git repository URL is not available. Error: Failed to initialize: Bad git executable.
+The git executable must be specified in one of the following ways:
+    - be included in your $PATH
+    - be set via $GIT_PYTHON_GIT_EXECUTABLE
+    - explicitly set via git.refresh(<full-path-to-git-executable>)
+
+All git commands will error until this is rectified.
+
+This initial message can be silenced or aggravated in the future by setting the
+$GIT_PYTHON_REFRESH environment variable. Use one of the following values:
+    - quiet|q|silence|s|silent|none|n|0: for no message or exception
+    - warn|w|warning|log|l|1: for a warning message (logging level CRITICAL, displayed by default)
+    - error|e|exception|raise|r|2: for a raised exception
+
+Example:
+    export GIT_PYTHON_REFRESH=quiet
+
+🏃 View run persistence at: http://mlflow:5000/#/experiments/1/runs/f9c99a14ef4f42649583ffc4b9c1593e
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run climatology at: http://mlflow:5000/#/experiments/1/runs/d770774f588346dab94f4912f817bb68
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run ridge at: http://mlflow:5000/#/experiments/1/runs/f6b9b98bf06a4738a55c6f2c8209ef8c
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run random_forest at: http://mlflow:5000/#/experiments/1/runs/e3af179e2be043228ddad732f6eb0cc1
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run hist_gb at: http://mlflow:5000/#/experiments/1/runs/10cc891541b742b7a0142c6a40aee864
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+🏃 View run hist_gb_mae at: http://mlflow:5000/#/experiments/1/runs/4f9937108c2c4390acb394a9683864e9
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+/app/.venv/lib/python3.12/site-packages/mlflow/types/utils.py:440: UserWarning: Hint: Inferred schema contains integer column(s). Integer columns in Python cannot represent missing values. If your input data contains missing values at inference time, it will be encoded as floats and will cause a schema enforcement error. The best way to avoid this problem is to infer the model schema based on a realistic data sample (training dataset) that includes missing values. Alternatively, you can declare integer columns as doubles (float64) whenever these columns may have missing values. See `Handling Integers With Missing Values <https://www.mlflow.org/docs/latest/models.html#handling-integers-with-missing-values>`_ for more details.
+  warnings.warn(
+2026/11/29 11:34:37 WARNING mlflow.utils.environment: Failed to resolve installed pip version. ``pip`` will be added to conda.yaml environment spec without a version specifier.
+🏃 View run train-hist_gb at: http://mlflow:5000/#/experiments/1/runs/9c52177cf0b94f2391cd64fdd50ca719
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+{"ts": "2026-11-29T11:34:37.519992+00:00", "level": "INFO", "logger": "aircast.models.registry", "msg": "logged MLflow run 9c52177cf0b94f2391cd64fdd50ca719 (experiment aircast-pm25-24h)"}
+Successfully registered model 'aircast-pm25'.
+Created version '1' of model 'aircast-pm25'.
+{"ts": "2026-11-29T11:34:37.703950+00:00", "level": "INFO", "logger": "aircast.models.registry", "msg": "registered aircast-pm25 version 1 (alias challenger)"}
+{"ts": "2026-11-29T11:34:37.786991+00:00", "level": "INFO", "logger": "aircast.models.registry", "msg": "promoted version 1 to champion (no current champion; first approved model)"}
+trainer exit code: 0

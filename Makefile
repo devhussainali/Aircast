@@ -33,6 +33,9 @@ test: ## Fast tests (no full dataset needed)
 test-all: ## All tests, including ones that need the full dataset
 	$(RUN) pytest --cov=aircast --cov-report=term-missing
 
+test-docker: ## Container tests (needs Docker + `make docker-build`)
+	AIRCAST_DOCKER_TESTS=1 $(RUN) pytest -m docker -v tests/container
+
 data: ## Ingest raw data (download + checksum + extract)
 	$(RUN) aircast ingest
 

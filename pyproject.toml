@@ -77,4 +77,5 @@ addopts = "-ra --strict-markers"
 markers = [
     "slow: needs the full dataset (run locally, skipped in CI)",
     "integration: exercises several components together",
+    "docker: needs a Docker daemon and the built image (opt-in: AIRCAST_DOCKER_TESTS=1)",
 ]
