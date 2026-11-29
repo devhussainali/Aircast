@@ -82,3 +82,11 @@ markers = [
     "integration: exercises several components together",
     "docker: needs a Docker daemon and the built image (opt-in: AIRCAST_DOCKER_TESTS=1)",
 ]
+
+[tool.coverage.run]
+source = ["aircast"]
+# The Streamlit page is executed by tests/dashboard (streamlit AppTest) and checked live with
+# screenshots, but Streamlit runs it via exec() in its own script-runner thread, which coverage
+# cannot attribute to the file (measured: 0% while the test passes). Excluded from the NUMBER
+# only, not from testing. Its data access and charts live in data.py/charts.py, which ARE measured.
+omit = ["*/aircast/dashboard/app.py"]

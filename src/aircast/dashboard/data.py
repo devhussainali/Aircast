@@ -23,6 +23,10 @@ from aircast.config import RegistryConfig, Settings
 from aircast.serving.prediction_store import PredictionStore
 
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
+# A dashboard must answer quickly: MLflow's client otherwise retries an unreachable server with
+# exponential back-off for minutes before giving up.
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_MAX_RETRIES", "2")
+os.environ.setdefault("MLFLOW_HTTP_REQUEST_TIMEOUT", "10")
 
 
 @dataclass

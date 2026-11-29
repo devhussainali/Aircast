@@ -1,0 +1,37 @@
+# Weekly: is the upstream dataset still exactly the one we trained on?
+# Downloads the UCI zip, verifies the pinned SHA-256 (configs/data.yaml) and runs full data
+# validation. A failure means UCI changed or removed the file: investigate before retraining.
+# Kept out of regular CI because the UCI download is slow (~10 min observed) and external.
+
+name: Data source check
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - run: uv sync --locked --all-extras
+      - name: Download and verify checksum
+        run: uv run aircast ingest
+      - name: Validate the full dataset
+        run: uv run aircast validate
+      - name: Full-dataset tests
+        run: uv run pytest tests/data -m slow -v
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validation-report
+          path: reports/validation/raw_validation.json

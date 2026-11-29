@@ -1,0 +1,7 @@
+# Weekly pull requests that bump pinned GitHub Actions versions (each PR runs the full CI).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
